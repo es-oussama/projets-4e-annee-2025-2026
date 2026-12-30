@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Medical AI Training Dashboard</h2>
+
+<div class="card">
+    <h3>Model Summary</h3>
+    <p>Binary classification (Pneumonia vs Normal) using CNN deep learning model.</p>
+</div>
+
+<div class="card">
+    <h3>Accuracy (%)</h3>
+    <canvas id="accChart"></canvas>
+</div>
+
+<div class="card">
+    <h3>Loss</h3>
+    <canvas id="lossChart"></canvas>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+const acc = {{ acc|tojson }};
+const val_acc = {{ val_acc|tojson }};
+const loss = {{ loss|tojson }};
+const val_loss = {{ val_loss|tojson }};
+
+new Chart(document.getElementById("accChart"), {
+    type: "line",
+    data: {
+        labels: acc.map((_, i) => i + 1),
+        datasets: [
+            { label: "Train Accuracy", data: acc, borderColor: "green", fill: false },
+            { label: "Val Accuracy", data: val_acc, borderColor: "blue", fill: false }
+        ]
+    }
+});
+
+new Chart(document.getElementById("lossChart"), {
+    type: "line",
+    data: {
+        labels: loss.map((_, i) => i + 1),
+        datasets: [
+            { label: "Train Loss", data: loss, borderColor: "red", fill: false },
+            { label: "Val Loss", data: val_loss, borderColor: "orange", fill: false }
+        ]
+    }
+});
+</script>
+
+{% endblock %}

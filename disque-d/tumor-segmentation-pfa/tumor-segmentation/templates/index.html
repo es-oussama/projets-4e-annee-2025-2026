@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧠 Segmentation de Tumeurs Cérébrales</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #0a0e1a;
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+        .header {
+            background: linear-gradient(135deg, #1a1f35, #0d1117);
+            padding: 2rem;
+            text-align: center;
+            border-bottom: 2px solid #2563eb;
+        }
+        .header h1 { font-size: 2rem; color: #60a5fa; }
+        .header p { color: #94a3b8; margin-top: 0.5rem; }
+        .container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+        .upload-zone {
+            border: 2px dashed #334155;
+            border-radius: 12px;
+            padding: 3rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #111827;
+        }
+        .upload-zone:hover { border-color: #2563eb; background: #1e293b; }
+        .upload-zone.dragover { border-color: #60a5fa; background: #1e3a5f; }
+        .btn {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn:hover { background: #1d4ed8; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .results {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        .result-card {
+            background: #111827;
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid #1e293b;
+        }
+        .result-card h3 { color: #60a5fa; margin-bottom: 1rem; }
+        .result-card img { width: 100%; border-radius: 8px; }
+        .stats {
+            margin-top: 2rem;
+            background: #111827;
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid #1e293b;
+        }
+        .stat-bar {
+            display: flex;
+            align-items: center;
+            margin: 0.75rem 0;
+        }
+        .stat-label { width: 180px; font-size: 0.9rem; }
+        .stat-fill {
+            height: 24px;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+            min-width: 2px;
+        }
+        .stat-value { margin-left: 0.75rem; font-weight: bold; }
+        .legend { display: flex; gap: 1.5rem; margin-top: 1rem; flex-wrap: wrap; }
+        .legend-item { display: flex; align-items: center; gap: 0.5rem; }
+        .legend-color { width: 16px; height: 16px; border-radius: 3px; }
+        .loading { display: none; text-align: center; padding: 2rem; }
+        .spinner {
+            border: 3px solid #334155;
+            border-top: 3px solid #2563eb;
+            border-radius: 50%;
+            width: 40px; height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        #preview { max-height: 300px; margin: 1rem auto; display: none; border-radius: 8px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🧠 Segmentation de Tumeurs Cérébrales</h1>
+        <p>Intelligence Artificielle — U-Net Deep Learning</p>
+    </div>
+
+    <div class="container">
+        <div class="upload-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+            <p style="font-size:3rem; margin-bottom:1rem;">📤</p>
+            <p style="font-size:1.1rem;">Glissez une image IRM ici ou cliquez pour sélectionner</p>
+            <p style="color:#64748b; margin-top:0.5rem;">Formats: PNG, JPEG, NIfTI</p>
+            <input type="file" id="fileInput" accept="image/*,.nii,.nii.gz" style="display:none">
+        </div>
+
+        <div style="text-align:center; margin-top:1rem;">
+            <img id="preview">
+        </div>
+
+        <div style="text-align:center; margin-top:1rem;">
+            <button class="btn" id="predictBtn" disabled onclick="submitPrediction()">
+                🔬 Lancer la Segmentation
+            </button>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Analyse en cours... Le modèle segmente les régions tumorales.</p>
+        </div>
+
+        <div class="results" id="results" style="display:none;">
+            <div class="result-card">
+                <h3>📷 Masque de Segmentation</h3>
+                <img id="maskResult">
+            </div>
+            <div class="result-card">
+                <h3>🔍 Superposition</h3>
+                <img id="overlayResult">
+            </div>
+        </div>
+
+        <div class="stats" id="statsSection" style="display:none;">
+            <h3 style="color:#60a5fa; margin-bottom:1rem;">📊 Résultats de l'Analyse</h3>
+            <div id="statsContainer"></div>
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color" style="background:#ff0000;"></div>
+                    <span>Nécrose (NCR)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background:#00ff00;"></div>
+                    <span>Œdème (ED)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background:#ffff00;"></div>
+                    <span>Tumeur rehaussée (ET)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedFile = null;
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const preview = document.getElementById('preview');
+        const predictBtn = document.getElementById('predictBtn');
+
+        // Drag & Drop
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            handleFile(e.dataTransfer.files[0]);
+        });
+
+        fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
+
+        function handleFile(file) {
+            if (!file) return;
+            selectedFile = file;
+            predictBtn.disabled = false;
+
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        async function submitPrediction() {
+            if (!selectedFile) return;
+
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('statsSection').style.display = 'none';
+            predictBtn.disabled = true;
+
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+
+            try {
+                const response = await fetch('/predict', { method: 'POST', body: formData });
+                const data = await response.json();
+
+                if (data.error) {
+                    alert('Erreur: ' + data.error);
+                    return;
+                }
+
+                // Afficher les résultats
+                document.getElementById('maskResult').src = 'data:image/png;base64,' + data.mask;
+                document.getElementById('overlayResult').src = 'data:image/png;base64,' + data.overlay;
+                document.getElementById('results').style.display = 'grid';
+
+                // Statistiques
+                const statsContainer = document.getElementById('statsContainer');
+                statsContainer.innerHTML = '';
+                const colors = { 'Fond': '#334155', 'Nécrose': '#ff0000', 'Œdème': '#00ff00', 'Tumeur rehaussée': '#ffff00' };
+
+                for (const [label, pct] of Object.entries(data.stats)) {
+                    const color = colors[label] || '#2563eb';
+                    statsContainer.innerHTML += `
+                        <div class="stat-bar">
+                            <span class="stat-label">${label}</span>
+                            <div style="flex:1; background:#1e293b; border-radius:4px; overflow:hidden;">
+                                <div class="stat-fill" style="width:${pct}%; background:${color};"></div>
+                            </div>
+                            <span class="stat-value">${pct}%</span>
+                        </div>
+                    `;
+                }
+                document.getElementById('statsSection').style.display = 'block';
+
+            } catch (err) {
+                alert('Erreur de connexion: ' + err.message);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+                predictBtn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

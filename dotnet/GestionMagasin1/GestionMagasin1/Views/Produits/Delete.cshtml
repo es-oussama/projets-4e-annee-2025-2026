@@ -1,0 +1,25 @@
+﻿@model GestionMagasin1.Models.Produit
+
+<div class="fade-in">
+    <div class="card p-4 slide-up border-danger" style="max-width:500px;margin:auto;">
+        <h3 class="text-danger text-center mb-3">🗑️ Supprimer Produit</h3>
+
+        <p class="text-center">
+            Voulez-vous vraiment supprimer ce produit ?
+        </p>
+
+        <ul class="list-group mb-4">
+            <li class="list-group-item"><b>Nom :</b> @Model.Nom</li>
+            <li class="list-group-item"><b>Code :</b> @Model.CodeProduit</li>
+            <li class="list-group-item"><b>Prix :</b> @Model.Prix DH</li>
+        </ul>
+
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.IdProduit)
+
+            <button class="btn btn-danger w-100">Confirmer Suppression</button>
+        }
+    </div>
+</div>

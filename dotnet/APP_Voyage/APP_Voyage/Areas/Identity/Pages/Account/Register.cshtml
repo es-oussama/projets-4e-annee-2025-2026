@@ -1,0 +1,35 @@
+﻿@page
+@model App_Voyage.Areas.Identity.Pages.Account.RegisterModel
+@{
+    ViewData["Title"] = "Register";
+}
+
+<h1>Créer un compte</h1>
+
+<form method="post">
+    <div class="form-floating mb-3">
+        <input asp-for="Input.Nom" class="form-control" />
+        <label asp-for="Input.Nom">Nom</label>
+        <span asp-validation-for="Input.Nom" class="text-danger"></span>
+    </div>
+
+    <div class="form-floating mb-3">
+        <input asp-for="Input.Email" class="form-control" />
+        <label asp-for="Input.Email">Email</label>
+        <span asp-validation-for="Input.Email" class="text-danger"></span>
+    </div>
+
+    <div class="form-floating mb-3">
+        <input asp-for="Input.Password" class="form-control" />
+        <label asp-for="Input.Password">Mot de passe</label>
+        <span asp-validation-for="Input.Password" class="text-danger"></span>
+    </div>
+
+    <div class="form-floating mb-3">
+        <input asp-for="Input.ConfirmPassword" class="form-control" />
+        <label asp-for="Input.ConfirmPassword">Confirmer le mot de passe</label>
+        <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">S'inscrire</button>
+</form>

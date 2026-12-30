@@ -1,0 +1,50 @@
+﻿@model testAPP.Models.CLIENT
+
+@{
+    ViewBag.Title = "Details";
+}
+
+<h2>Details</h2>
+
+<div>
+    <h4>CLIENT</h4>
+    <hr />
+    <dl class="dl-horizontal">
+        <dt>
+            @Html.DisplayNameFor(model => model.NOMCLI)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.NOMCLI)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.VILLE)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.VILLE)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.CATEGORIE)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.CATEGORIE)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.COMPTE)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.COMPTE)
+        </dd>
+
+    </dl>
+</div>
+<p>
+    @Html.ActionLink("Edit", "Edit", new { id = Model.NUMCLI }) |
+    @Html.ActionLink("Back to List", "Index")
+</p>

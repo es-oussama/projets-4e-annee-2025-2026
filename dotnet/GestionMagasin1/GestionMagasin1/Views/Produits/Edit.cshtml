@@ -1,0 +1,40 @@
+﻿@model GestionMagasin1.Models.Produit
+
+<div class="fade-in">
+    <div class="card p-4 slide-up" style="max-width:600px;margin:auto;">
+        <h3 class="mb-4 text-center">✏️ Modifier Produit</h3>
+
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.IdProduit)
+
+            <div class="mb-3">
+                @Html.LabelFor(m => m.Nom)
+                @Html.TextBoxFor(m => m.Nom, new { @class = "form-control" })
+            </div>
+
+            <div class="mb-3">
+                @Html.LabelFor(m => m.CodeProduit)
+                @Html.TextBoxFor(m => m.CodeProduit, new { @class = "form-control" })
+            </div>
+
+            <div class="mb-3">
+                @Html.LabelFor(m => m.Prix)
+                @Html.TextBoxFor(m => m.Prix, new { @class = "form-control" })
+            </div>
+
+            <div class="mb-3">
+                @Html.LabelFor(m => m.QuantiteStock)
+                @Html.TextBoxFor(m => m.QuantiteStock, new { @class = "form-control" })
+            </div>
+
+            <div class="mb-4">
+                @Html.LabelFor(m => m.SeuilAlerte)
+                @Html.TextBoxFor(m => m.SeuilAlerte, new { @class = "form-control" })
+            </div>
+
+            <button class="btn btn-primary w-100">Enregistrer</button>
+        }
+    </div>
+</div>

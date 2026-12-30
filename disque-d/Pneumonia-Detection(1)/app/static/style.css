@@ -1,0 +1,33 @@
+body {
+    font-family: Arial;
+    background: #eef3f8;
+}
+
+.sidebar {
+    width: 220px;
+    height: 100vh;
+    background: #0f2c59;
+    position: fixed;
+    padding: 20px;
+    color: white;
+}
+
+.sidebar a {
+    color: white;
+    display: block;
+    margin: 12px 0;
+    text-decoration: none;
+}
+
+.main {
+    margin-left: 240px;
+    padding: 20px;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    margin-top: 20px;
+    border-radius: 12px;
+    box-shadow: 0px 2px 10px rgba(0,0,0,0.1);
+}

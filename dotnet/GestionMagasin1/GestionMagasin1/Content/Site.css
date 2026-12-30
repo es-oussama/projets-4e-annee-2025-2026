@@ -1,0 +1,246 @@
+﻿/* =========================
+   GLOBAL
+========================= */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #f4f6f9;
+}
+
+/* =========================
+   LAYOUT
+========================= */
+.app-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+.app-sidebar {
+    width: 260px;
+    background: #151827;
+    color: #fff;
+    padding: 18px 14px;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-title {
+    text-align: center;
+    font-weight: 700;
+    font-size: 18px;
+    padding: 10px 0 18px;
+    letter-spacing: .3px;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 12px;
+    border-radius: 12px;
+    text-decoration: none;
+    color: #cfd3da;
+    transition: transform .18s ease, background .18s ease, color .18s ease;
+}
+
+    .sidebar-link:hover {
+        background: rgba(255,255,255,.08);
+        transform: translateX(4px);
+        color: #fff;
+    }
+
+.sidebar-spacer {
+    flex: 1;
+}
+
+.sidebar-link.logout {
+    color: #ff6b6b;
+}
+
+    .sidebar-link.logout:hover {
+        background: rgba(255,107,107,.12);
+    }
+
+.app-content {
+    flex: 1;
+    margin: 18px;
+    padding: 22px;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.08);
+    animation: fadeIn .35s ease;
+}
+
+/* =========================
+   CARDS + BUTTONS
+========================= */
+.card {
+    border: none;
+    border-radius: 18px;
+    box-shadow: 0 10px 26px rgba(0,0,0,.08);
+    overflow: hidden;
+}
+
+.card-soft {
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 10px 26px rgba(0,0,0,.08);
+}
+
+.card-hover {
+    transition: transform .22s ease, box-shadow .22s ease;
+}
+
+    .card-hover:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 16px 36px rgba(0,0,0,.14);
+    }
+
+.btn {
+    border-radius: 12px !important;
+    padding: 10px 14px;
+}
+
+.btn-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-sm {
+    border-radius: 10px !important;
+}
+
+.badge-soft {
+    background: #eef2ff;
+    color: #334155;
+    border-radius: 999px;
+    padding: 6px 10px;
+    font-weight: 600;
+    font-size: 12px;
+}
+
+/* =========================
+   TABLES
+========================= */
+.table {
+    background: #fff;
+}
+
+    .table thead th {
+        background: #f2f4f7;
+        border-bottom: 0;
+    }
+
+    .table tbody tr {
+        transition: background .15s ease;
+    }
+
+        .table tbody tr:hover {
+            background: rgba(13,110,253,.06);
+        }
+
+/* =========================
+   FORMS
+========================= */
+.form-control, .form-select {
+    border-radius: 12px;
+    padding: 10px 12px;
+}
+
+.input-group-text {
+    border-radius: 12px;
+}
+
+/* =========================
+   ANIMATIONS
+========================= */
+.fade-in {
+    animation: fadeIn .35s ease;
+}
+
+.slide-up {
+    animation: slideUp .35s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px)
+    }
+
+    to {
+        opacity: 1;
+        transform: none
+    }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(14px)
+    }
+
+    to {
+        opacity: 1;
+        transform: none
+    }
+}
+
+/* =========================
+   PDF / INVOICE
+========================= */
+.invoice {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.invoice-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.invoice-title {
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.invoice-meta {
+    text-align: right;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.invoice-box {
+    border: 1px solid #e6eaf0;
+    border-radius: 16px;
+    padding: 18px;
+    background: #fff;
+}
+
+.invoice-total {
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.hr-soft {
+    border: 0;
+    height: 1px;
+    background: #edf2f7;
+    margin: 14px 0;
+}
+
+/* =========================
+   MICROCHART / CANVAS SAFETY (anti lag)
+========================= */
+.microchart, .microchart canvas, canvas {
+    height: 60px !important;
+    max-height: 60px !important;
+    width: 120px !important;
+}

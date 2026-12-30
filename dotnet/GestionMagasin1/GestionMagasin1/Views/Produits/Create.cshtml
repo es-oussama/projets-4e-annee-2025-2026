@@ -1,0 +1,18 @@
+﻿@model GestionMagasin1.Models.Produit
+
+<div class="card form-card slide-up">
+    <h3>Ajouter Produit</h3>
+
+    @using (Html.BeginForm())
+    {
+        @Html.AntiForgeryToken()
+
+        @Html.TextBoxFor(m => m.Nom, new { @class = "form-control", placeholder = "Nom" })
+        @Html.TextBoxFor(m => m.CodeProduit, new { @class = "form-control mt-2", placeholder = "Code" })
+        @Html.TextBoxFor(m => m.Prix, new { @class = "form-control mt-2", placeholder = "Prix" })
+        @Html.TextBoxFor(m => m.QuantiteStock, new { @class = "form-control mt-2", placeholder = "Stock" })
+        @Html.TextBoxFor(m => m.SeuilAlerte, new { @class = "form-control mt-2", placeholder = "Seuil" })
+
+        <button class="btn btn-primary w-100 mt-3">Enregistrer</button>
+    }
+</div>

@@ -1,0 +1,58 @@
+﻿@model List<GestionMagasin1.Models.Produit>
+
+<div class="fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="mb-1">📦 Produits</h2>
+            <div class="text-muted">Gestion du stock</div>
+        </div>
+        <a class="btn btn-primary btn-icon" href="/Produits/Create">➕ Ajouter</a>
+    </div>
+
+    <div class="card p-3 mb-4">
+        <form method="get" action="/Produits/Index" class="row g-2 align-items-center">
+            <div class="col-md-10">
+                <input class="form-control" name="q" value="@(ViewBag.Query ?? "")" placeholder="Rechercher par nom ou code..." />
+            </div>
+            <div class="col-md-2 d-grid">
+                <button class="btn btn-outline-primary btn-icon" type="submit">🔎 Rechercher</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="row g-4">
+        @foreach (var p in Model)
+        {
+            var low = p.QuantiteStock <= p.SeuilAlerte;
+            <div class="col-lg-4 col-md-6">
+                <div class="card card-hover slide-up">
+                    <div class="p-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h5 class="mb-1">@p.Nom</h5>
+                                <div class="text-muted">@p.CodeProduit</div>
+                            </div>
+                            <span class="badge-soft">@((low) ? "Stock faible" : "OK")</span>
+                        </div>
+
+                        <div class="hr-soft"></div>
+
+                        <div class="d-flex justify-content-between">
+                            <div>Prix</div>
+                            <div><b>@p.Prix</b> DH</div>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <div>Stock</div>
+                            <div><b>@p.QuantiteStock</b></div>
+                        </div>
+
+                        <div class="d-flex gap-2 mt-3">
+                            <a class="btn btn-sm btn-warning btn-icon" href="/Produits/Edit/@p.IdProduit">✏️ Modifier</a>
+                            <a class="btn btn-sm btn-danger btn-icon" href="/Produits/Delete/@p.IdProduit">🗑️ Supprimer</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

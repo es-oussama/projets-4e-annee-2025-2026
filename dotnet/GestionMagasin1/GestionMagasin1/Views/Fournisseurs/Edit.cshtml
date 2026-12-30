@@ -1,0 +1,17 @@
+﻿@model GestionMagasin1.Models.Fournisseur
+
+<div class="card p-4 form-card slide-up">
+    <h3>Modifier Fournisseur</h3>
+
+    @using (Html.BeginForm())
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.IdFournisseur)
+
+        @Html.TextBoxFor(m => m.Nom, new { @class = "form-control mb-2" })
+        @Html.TextBoxFor(m => m.Telephone, new { @class = "form-control mb-2" })
+        @Html.TextBoxFor(m => m.Email, new { @class = "form-control mb-2" })
+
+        <button class="btn btn-primary w-100">Mettre à jour</button>
+    }
+</div>

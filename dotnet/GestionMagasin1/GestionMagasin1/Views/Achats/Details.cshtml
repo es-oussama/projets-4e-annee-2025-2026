@@ -1,0 +1,52 @@
+﻿@model GestionMagasin1.Models.AchatViewModel
+
+<div class="invoice fade-in">
+    <div class="invoice-header mb-3">
+        <div>
+            <div class="invoice-title">📦 Facture Achat</div>
+            <div class="text-muted">Merci. Les quantités ont été ajoutées au stock.</div>
+        </div>
+        <div class="invoice-meta">
+            <div><b>Achat #</b> @Model.IdAchat</div>
+            <div>@Model.DateAchat</div>
+        </div>
+    </div>
+
+    <div class="invoice-box">
+        <div class="d-flex justify-content-between align-items-center">
+            <div><span class="badge-soft">Fournisseur</span> <b>@(string.IsNullOrEmpty(Model.Fournisseur) ? "—" : Model.Fournisseur)</b></div>
+            <div class="d-flex gap-2">
+                <a class="btn btn-outline-dark btn-icon" href="/Achats/Pdf/@Model.IdAchat">📄 PDF</a>
+                <a class="btn btn-outline-primary btn-icon" href="/Dashboard">↩ Retour</a>
+            </div>
+        </div>
+
+        <div class="hr-soft"></div>
+
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Produit</th>
+                    <th>Qté</th>
+                    <th>Prix achat</th>
+                    <th class="text-end">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var l in Model.Lignes)
+                {
+                    <tr>
+                        <td class="fw-semibold">@l.Produit</td>
+                        <td>@l.Quantite</td>
+                        <td>@l.PrixAchat DH</td>
+                        <td class="text-end"><b>@l.Total</b> DH</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="d-flex justify-content-end">
+            <div class="invoice-total">Total achat: <span class="text-success">@Model.Total DH</span></div>
+        </div>
+    </div>
+</div>

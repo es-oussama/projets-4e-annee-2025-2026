@@ -1,0 +1,45 @@
+﻿@model IEnumerable<Projet_App_ACHAT.Models.Client>
+
+@{
+    ViewBag.Title = "Index";
+}
+
+<h2>Index</h2>
+
+<p>
+    @Html.ActionLink("Create New", "Create")
+</p>
+<table class="table">
+    <tr>
+        <th>
+            @Html.DisplayNameFor(model => model.ville)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.categorie)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.compte)
+        </th>
+        <th></th>
+    </tr>
+
+@foreach (var item in Model) {
+    <tr>
+        <td>
+            @Html.DisplayFor(modelItem => item.ville)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.categorie)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.compte)
+        </td>
+        <td>
+            @Html.ActionLink("Edit", "Edit", new { id=item.numcli }) |
+            @Html.ActionLink("Details", "Details", new { id=item.numcli }) |
+            @Html.ActionLink("Delete", "Delete", new { id=item.numcli })
+        </td>
+    </tr>
+}
+
+</table>

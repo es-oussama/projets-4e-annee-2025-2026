@@ -1,0 +1,13 @@
+﻿@model GestionMagasin1.Models.RegisterViewModel
+
+<h2>Register</h2>
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+
+    <p>Username<br />@Html.TextBoxFor(m => m.Username)</p>
+    <p>Password<br />@Html.PasswordFor(m => m.Password)</p>
+
+    <button type="submit">Register</button>
+}

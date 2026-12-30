@@ -1,0 +1,9 @@
+tensorflow
+numpy
+matplotlib
+scikit-learn
+kaggle
+streamlit
+pillow
+pandas
+plotly

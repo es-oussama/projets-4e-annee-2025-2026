@@ -1,0 +1,163 @@
+﻿@model GestionMagasin1.Models.DashboardViewModel
+
+<div class="fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">📊 Dashboard</h2>
+            <div class="text-muted">Statistiques & dernières opérations</div>
+        </div>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-primary btn-icon" href="/Ventes/Create">➕ Vente</a>
+            <a class="btn btn-outline-primary btn-icon" href="/Achats/Create">➕ Achat</a>
+        </div>
+    </div>
+
+    <!-- STATS CARDS -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-3 col-md-6">
+            <div class="card card-hover p-3 slide-up">
+                <div class="text-muted">Ventes (30j)</div>
+                <div style="font-size:26px;font-weight:900">@Model.TotalVentes30J DH</div>
+                <div class="text-muted" style="font-size:12px;">Somme des ventes 30 derniers jours</div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="card card-hover p-3 slide-up">
+                <div class="text-muted">Achats (30j)</div>
+                <div style="font-size:26px;font-weight:900">@Model.TotalAchats30J DH</div>
+                <div class="text-muted" style="font-size:12px;">Somme des achats 30 derniers jours</div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="card card-hover p-3 slide-up">
+                <div class="text-muted">Stock faible</div>
+                <div style="font-size:26px;font-weight:900">@Model.ProduitsStockFaible</div>
+                <div class="text-muted" style="font-size:12px;">Produits sous seuil</div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="card card-hover p-3 slide-up">
+                <div class="text-muted">Fournisseurs</div>
+                <div style="font-size:26px;font-weight:900">@Model.NbFournisseurs</div>
+                <div class="text-muted" style="font-size:12px;">Nombre total</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-12">
+            <div class="card p-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="mb-0">📈 Ventes & Achats (7 derniers jours)</h5>
+                    <span class="badge-soft">7J</span>
+                </div>
+
+                <div style="height:280px;">
+                    <canvas id="chart7j"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TABLES -->
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card p-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="mb-0">🧾 Dernières ventes</h5>
+                    <a class="btn btn-sm btn-outline-primary btn-icon" href="/Ventes/Create">➕</a>
+                </div>
+
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Date</th>
+                            <th>Total</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var v in Model.DernieresVentes)
+                        {
+                            <tr>
+                                <td>@v.IdVente</td>
+                                <td>@v.DateVente</td>
+                                <td><b>@v.Total</b> DH</td>
+                                <td class="text-end">
+                                    <a class="btn btn-sm btn-primary btn-icon" href="/Ventes/Details/@v.IdVente">Voir</a>
+                                    <a class="btn btn-sm btn-outline-dark btn-icon" href="/Ventes/Pdf/@v.IdVente">PDF</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card p-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="mb-0">📦 Derniers achats</h5>
+                    <a class="btn btn-sm btn-outline-primary btn-icon" href="/Achats/Create">➕</a>
+                </div>
+
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Date</th>
+                            <th>Total</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var a in Model.DerniersAchats)
+                        {
+                            <tr>
+                                <td>@a.IdAchat</td>
+                                <td>@a.DateAchat</td>
+                                <td><b>@a.Total</b> DH</td>
+                                <td class="text-end">
+                                    <a class="btn btn-sm btn-primary btn-icon" href="/Achats/Details/@a.IdAchat">Voir</a>
+                                    <a class="btn btn-sm btn-outline-dark btn-icon" href="/Achats/Pdf/@a.IdAchat">PDF</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<script>
+    (function () {
+        const labels = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.Labels7J));
+        const ventes = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.Ventes7J));
+        const achats = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.Achats7J));
+
+        const ctx = document.getElementById('chart7j').getContext('2d');
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    { label: 'Ventes (DH)', data: ventes, tension: 0.35, borderWidth: 2 },
+                    { label: 'Achats (DH)', data: achats, tension: 0.35, borderWidth: 2 }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false, // 🔑 avoids infinite canvas height
+                plugins: { legend: { display: true } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    })();
+</script>

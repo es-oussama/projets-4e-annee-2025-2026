@@ -1,0 +1,51 @@
+﻿@model GestionMagasin1.Models.FactureViewModel
+
+<div class="card p-4">
+    <h3>🧾 Facture</h3>
+
+    <p><b>Vente numéro :</b> @Model.IdVente</p>
+    <p><b>Date :</b> @Model.DateVente</p>
+
+    <table class="table mt-3">
+        <thead>
+            <tr>
+                <th>Produit</th>
+                <th>Quantité</th>
+                <th>Prix</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var l in Model.Lignes)
+            {
+                <tr>
+                    <td>@l.Produit</td>
+                    <td>@l.Quantite</td>
+                    <td>@l.PrixUnitaire DH</td>
+                    <td>@l.Total DH</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <h4 class="text-end text-success">
+        Total : @Model.Total DH
+    </h4>
+
+    <div class="mt-4 d-flex gap-2">
+        <a class="btn btn-primary" href="/Ventes/Pdf/@Model.IdVente">
+            PDF Facture
+        </a>
+
+        @using (Html.BeginForm("Create", "Retours", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="idVente" value="@Model.IdVente" />
+            <button class="btn btn-danger">
+                🔁 Retour / Remboursement
+            </button>
+        }
+
+        <a class="btn btn-secondary" href="/Dashboard">Retour</a>
+    </div>
+</div>

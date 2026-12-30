@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Result – Brain Tumor Detection</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🧠 Brain Tumor Detection</h1>
+      <p class="subtitle">Analysis Result</p>
+    </header>
+
+    <div class="result-card">
+      {% if tumor_found %}
+        <div class="verdict verdict-positive">
+          <span class="verdict-icon">⚠️</span>
+          <span>Tumor region detected — coverage: <strong>{{ coverage }}%</strong></span>
+        </div>
+      {% else %}
+        <div class="verdict verdict-negative">
+          <span class="verdict-icon">✅</span>
+          <span>No tumor detected in this scan</span>
+        </div>
+      {% endif %}
+
+      <div class="result-image-wrap">
+        <img src="{{ url_for('uploaded_file', filename=result_image) }}"
+             alt="Prediction result overlay" class="result-image" />
+        <p class="image-caption">Left: Original · Center: Heatmap · Right: Overlay</p>
+      </div>
+
+      <a href="{{ url_for('index') }}" class="btn-back">← Analyze another scan</a>
+    </div>
+
+    <footer>
+      <p>Powered by PyTorch · Attention U-Net · Flask</p>
+    </footer>
+  </div>
+</body>
+</html>

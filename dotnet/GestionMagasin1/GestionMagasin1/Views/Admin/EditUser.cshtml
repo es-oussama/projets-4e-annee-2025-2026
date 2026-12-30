@@ -1,0 +1,29 @@
+﻿@model GestionMagasin1.Models.ApplicationUser
+
+<div class="fade-in">
+    <div class="card p-4" style="max-width:500px;margin:auto;">
+        <h3 class="mb-3">Modifier rôle utilisateur</h3>
+
+        <p><b>Utilisateur :</b> @Model.UserName</p>
+
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+
+            <div class="mb-3">
+                <label>Rôle</label>
+                <select name="role" class="form-select">
+                    @foreach (var r in ViewBag.Roles)
+                    {
+                        var selected = ((List<string>)ViewBag.CurrentRoles).Contains(r.Name);
+                        <option value="@r.Name" selected="@(selected ? "selected" : null)">
+                            @r.Name
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <button class="btn btn-primary w-100">Enregistrer</button>
+        }
+    </div>
+</div>

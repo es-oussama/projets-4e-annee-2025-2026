@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36616.10 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "emsi123", "emsi123\emsi123.csproj", "{85A70B9C-501C-46C5-8A3C-01FA4F3D4953}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{85A70B9C-501C-46C5-8A3C-01FA4F3D4953}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{85A70B9C-501C-46C5-8A3C-01FA4F3D4953}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{85A70B9C-501C-46C5-8A3C-01FA4F3D4953}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{85A70B9C-501C-46C5-8A3C-01FA4F3D4953}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {49D4E9E3-8DDE-43F3-8915-951FE14A240B}
+	EndGlobalSection
+EndGlobal

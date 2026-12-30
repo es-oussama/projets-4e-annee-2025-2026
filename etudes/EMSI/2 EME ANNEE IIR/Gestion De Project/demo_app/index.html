@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgriSmart MA — Gestion de Projet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,700&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="sidebar" aria-label="Navigation principale">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M8 24C8 24 10 13 21 9C19 16 23 7 27 7C27 7 25 21 16 23C12 24 8 24 8 24Z" fill="#DCF0E4"/>
+          <line x1="8" y1="24" x2="17" y2="15" stroke="#DCF0E4" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <strong>AgriSmart MA</strong>
+        <span>Gestion de projet</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item active" data-view="overview">Vue projet</button>
+      <button class="nav-item" data-view="scope">Cadrage</button>
+      <button class="nav-item" data-view="planning">Gantt &amp; PERT</button>
+      <button class="nav-item" data-view="critical">Chemin critique</button>
+      <button class="nav-item" data-view="costs">Coûts</button>
+      <button class="nav-item" data-view="risks">Risques</button>
+      <button class="nav-item" data-view="team">Équipe</button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <span class="footer-label">Trinôme · 2025–2026</span>
+      <div class="team-names">
+        <span>Aymane Errachidi</span>
+        <span>Oussama Essalhi</span>
+        <span>Yousser Deraoui</span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="app">
+    <header class="topbar">
+      <div class="topbar-left">
+        <p class="eyebrow">Projet final · Module Gestion de Projet</p>
+        <h1>Plateforme digitale<br>de gestion agricole</h1>
+      </div>
+      <div class="mentor-card">
+        <span class="mentor-label">Encadrant</span>
+        <strong class="mentor-name">Dr Oussama Hamal</strong>
+        <span class="mentor-sub">EMSI · 2025–2026</span>
+      </div>
+    </header>
+
+    <!-- OVERVIEW -->
+    <section id="overview" class="view active">
+      <div class="metrics-strip">
+        <article class="metric">
+          <span class="metric-label">Budget estimé</span>
+          <strong class="metric-value" data-count="3477000" data-suffix=" MAD">—</strong>
+          <p class="metric-note">Incl. réserve de contingence 10%</p>
+        </article>
+        <article class="metric">
+          <span class="metric-label">Durée cible</span>
+          <strong class="metric-value" data-count="23" data-suffix=" sem.">—</strong>
+          <p class="metric-note">Conception, développement, QA, lancement</p>
+        </article>
+        <article class="metric">
+          <span class="metric-label">Utilisateurs pilotes</span>
+          <strong class="metric-value" data-count="5000" data-suffix="">—</strong>
+          <p class="metric-note">Objectif de lancement MVP</p>
+        </article>
+        <article class="metric">
+          <span class="metric-label">Risques suivis</span>
+          <strong class="metric-value" data-count="12" data-suffix="">—</strong>
+          <p class="metric-note">6 critiques ou à impact fort</p>
+        </article>
+      </div>
+
+      <div class="split">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Objectif général</h2>
+          </div>
+          <p class="panel-body-text">Créer une plateforme digitale accessible permettant aux agriculteurs marocains d'optimiser la gestion des cultures, les données de marché, les conseils experts et le suivi financier.</p>
+          <div class="context-block">
+            <p class="context-label">Contexte</p>
+            <p class="context-text">Agriculture marocaine : secteur stratégique pour l'emploi et le PIB. Défis : pénurie d'eau, productivité limitée, manque de données marché. Opportunité : digitalisation et croissance AgriTech.</p>
+          </div>
+          <div class="feature-list">
+            <span>Mobile iOS/Android</span>
+            <span>Plateforme web</span>
+            <span>Backend API</span>
+            <span>Offline-first</span>
+            <span>FR / AR</span>
+            <span>Low-bandwidth</span>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Avancement démo</h2>
+          </div>
+          <div class="progress-row">
+            <span class="progress-label">Cadrage</span>
+            <div class="progress-track"><div class="progress-fill" style="--pct:100"></div></div>
+            <strong class="progress-pct">100%</strong>
+          </div>
+          <div class="progress-row">
+            <span class="progress-label">Planning</span>
+            <div class="progress-track"><div class="progress-fill" style="--pct:100"></div></div>
+            <strong class="progress-pct">100%</strong>
+          </div>
+          <div class="progress-row">
+            <span class="progress-label">Risques</span>
+            <div class="progress-track"><div class="progress-fill" style="--pct:90"></div></div>
+            <strong class="progress-pct">90%</strong>
+          </div>
+          <div class="progress-row">
+            <span class="progress-label">Qualité</span>
+            <div class="progress-track"><div class="progress-fill" style="--pct:85"></div></div>
+            <strong class="progress-pct">85%</strong>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- SCOPE -->
+    <section id="scope" class="view">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Cahier des charges</h2>
+          <p>Livrables principaux du projet AgriSmart MA.</p>
+        </div>
+        <div class="cards three" id="deliverables"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Parties prenantes</h2>
+          <p>Influence et rôle dans le projet.</p>
+        </div>
+        <div class="stakeholder-table" id="stakeholders"></div>
+      </div>
+    </section>
+
+    <!-- PLANNING -->
+    <section id="planning" class="view">
+      <div class="panel">
+        <div class="panel-head panel-head--inline">
+          <div>
+            <h2>Diagrammes de planification</h2>
+            <p>Gantt, PERT et ressources exportés depuis GanttProject.</p>
+          </div>
+          <div class="segmented" role="tablist" aria-label="Diagrammes">
+            <button class="segment active" data-chart="gantt">Gantt</button>
+            <button class="segment" data-chart="pert">PERT</button>
+            <button class="segment" data-chart="resources">Ressources</button>
+          </div>
+        </div>
+        <figure class="image-stage">
+          <img id="chartImage" src="../Images/AgriSmart_Gantt.png" alt="Diagramme de Gantt AgriSmart MA">
+          <figcaption id="chartCaption">Diagramme de Gantt du projet AgriSmart MA</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- CRITICAL PATH -->
+    <section id="critical" class="view">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Analyse du chemin critique</h2>
+          <p>Les tâches critiques n'ont pas de marge. Tout retard déplace la date de fin du projet.</p>
+        </div>
+        <figure class="image-stage">
+          <img src="../Images/AgriSmart_Critical_Path.png" alt="Gantt avec chemin critique AgriSmart MA">
+          <figcaption>Diagramme de Gantt avec chemin critique</figcaption>
+        </figure>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Tâches sensibles</h2>
+        </div>
+        <div class="timeline" id="criticalTasks"></div>
+      </div>
+    </section>
+
+    <!-- COSTS -->
+    <section id="costs" class="view">
+      <div class="split">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Répartition du budget</h2>
+            <p>Total estimé : 3,477,000 MAD.</p>
+          </div>
+          <div class="budget-chart" id="budgetChart"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Coûts par phase</h2>
+          </div>
+          <div class="phase-costs" id="phaseCosts"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- RISKS -->
+    <section id="risks" class="view">
+      <div class="panel">
+        <div class="panel-head panel-head--inline">
+          <div>
+            <h2>Registre des risques</h2>
+            <p>Filtrez par niveau d'impact.</p>
+          </div>
+          <select id="riskFilter" aria-label="Filtrer les risques">
+            <option value="all">Tous les risques</option>
+            <option value="Critique">Critique</option>
+            <option value="Haute">Haute</option>
+            <option value="Moyenne">Moyenne</option>
+          </select>
+        </div>
+        <div class="risk-grid" id="riskGrid"></div>
+      </div>
+    </section>
+
+    <!-- TEAM -->
+    <section id="team" class="view">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Organisation de l'équipe</h2>
+          <p>Structure MOA/MOE et rôles opérationnels.</p>
+        </div>
+        <div class="team-grid" id="teamGrid"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Vue ressources</h2>
+        </div>
+        <figure class="image-stage">
+          <img src="../Images/AgriSmart_Resources.png" alt="Vue ressources AgriSmart MA">
+          <figcaption>Allocation des ressources du projet</figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

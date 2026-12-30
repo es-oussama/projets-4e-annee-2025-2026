@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Résultats — NeuroSeg</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+</head>
+<body class="results-page">
+
+<!-- ══ DISCLAIMER FIXE (toujours visible) ═══════════════════════════════════ -->
+<div class="clinical-strip">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0-10.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.75c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.75h-.152c-3.196 0-6.1-1.248-8.25-3.286zm0 13.036h.008v.008H12v-.008z"/>
+  </svg>
+  <span><strong>Aide à la décision — non diagnostique.</strong> Résultats à interpréter par un professionnel de santé qualifié.</span>
+</div>
+
+<!-- ══ HEADER ═══════════════════════════════════════════════════════════════ -->
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-logo">
+      <svg class="brain-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M32 8C20 8 10 18 10 30c0 6 2.5 11.5 6.5 15.5L18 56h28l1.5-10.5C51.5 41.5 54 36 54 30c0-12-10-22-22-22z" fill="#2e86c1" opacity=".3"/>
+        <path d="M32 10c-11 0-20 9-20 20 0 5.5 2.2 10.5 5.8 14.2L19 54h26l1.2-9.8C49.8 40.5 52 35.5 52 30c0-11-9-20-20-20z" stroke="#a8d8f0" stroke-width="1.5" fill="none"/>
+        <path d="M22 30c0-2.2 1.8-4 4-4s4 1.8 4 4M36 26c2.2 0 4 1.8 4 4M26 34c1 1.5 3 2.5 6 2.5s5-1 6-2.5" stroke="#64b5f6" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="28" cy="24" r="2" fill="#64b5f6"/>
+        <circle cx="38" cy="22" r="1.5" fill="#64b5f6"/>
+      </svg>
+      <div>
+        <span class="header-title">NeuroSeg</span>
+        <span class="header-sub">Résultats de l'analyse</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a href="{{ url_for('download_pdf', session_id=session_id) }}" class="btn-pdf" title="Télécharger le rapport PDF">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+        </svg>
+        Rapport PDF
+      </a>
+      <a href="{{ url_for('index') }}" class="btn-back-header">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M17 10a.75.75 0 01-.75.75H5.612l4.158 3.96a.75.75 0 11-1.04 1.08l-5.5-5.25a.75.75 0 010-1.08l5.5-5.25a.75.75 0 111.04 1.08L5.612 9.25H16.25A.75.75 0 0117 10z" clip-rule="evenodd"/></svg>
+        Nouvelle analyse
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- ══ VERDICT BANNER ════════════════════════════════════════════════════════ -->
+{% set conf = data.confidence if data.confidence is defined else {} %}
+{% set conf_global = conf.global if conf.global is defined else 0 %}
+{% set uncertain   = conf.uncertain if conf.uncertain is defined else false %}
+
+{% if data.stats.tumor_detected %}
+<div class="verdict-banner verdict-positive">
+  <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 5zm0 9a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/></svg>
+  <div class="verdict-content">
+    <span>
+      <strong>Tumeur détectée</strong> — {{ data.stats.total_tumor_slices }} coupe(s) sur {{ data.stats.total_slices }}
+      &nbsp;|&nbsp; Volume : {{ "{:,.0f}".format(data.stats.total.volume_mm3) }} mm³
+    </span>
+    {% if conf_global %}
+    <span class="verdict-confidence {% if uncertain %}conf-low{% elif conf_global >= 85 %}conf-high{% else %}conf-mid{% endif %}">
+      {% if uncertain %}⚠{% endif %} Confiance : {{ conf_global }}%
+    </span>
+    {% endif %}
+  </div>
+</div>
+{% if uncertain %}
+<div class="uncertainty-alert">
+  <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 5zm0 9a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/></svg>
+  Confiance faible ({{ conf_global }}% &lt; 70%) — Résultat à vérifier par un spécialiste.
+</div>
+{% endif %}
+{% else %}
+<div class="verdict-banner verdict-negative">
+  <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd"/></svg>
+  <div class="verdict-content">
+    <span><strong>Aucune tumeur détectée</strong> dans ce volume IRM.</span>
+    {% if conf_global %}
+    <span class="verdict-confidence conf-high">Confiance : {{ conf_global }}%</span>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+<!-- ══ MAIN CONTENT ══════════════════════════════════════════════════════════ -->
+<main class="results-main container">
+
+  <!-- ══════════════════════════════════════════════════════════════════════════
+       LEFT — Statistics panel (sticky)
+  ═══════════════════════════════════════════════════════════════════════════ -->
+  <aside class="stats-panel">
+
+    <h2 class="stats-title">
+      <svg viewBox="0 0 20 20" fill="currentColor"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zm6-4a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zm6-3a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
+      Statistiques volumétriques
+    </h2>
+
+    <!-- Total volume card -->
+    <div class="vol-total-card">
+      <div class="vol-total-header">Volume tumoral total</div>
+      <div class="vol-total-main">{{ "{:,.0f}".format(data.stats.total.volume_mm3) }} <span class="vol-unit">mm³</span></div>
+      <div class="vol-total-cm3">{{ data.stats.total.volume_cm3 }} cm³</div>
+      {% if data.stats.tumor_detected %}
+      <div class="vol-diameter">
+        <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" fill="none"/><line x1="2" y1="8" x2="14" y2="8" stroke="currentColor" stroke-width="1.5"/></svg>
+        Ø ≈ {{ data.stats.total.diametre_mm }} mm &nbsp;({{ data.stats.total.diametre_cm }} cm)
+      </div>
+      <div class="vol-comparison">{{ data.stats.total.emoji }} {{ data.stats.total.comparaison }}</div>
+      {% endif %}
+    </div>
+
+    <div class="stats-divider"></div>
+
+    <!-- Per-class cards -->
+    <div class="class-cards">
+
+      <!-- NCR -->
+      <div class="class-card">
+        <div class="class-card-header">
+          <span class="class-dot dot-ncr"></span>
+          <span class="class-card-title">Nécrose / NCR</span>
+          <span class="class-card-pct pct-ncr">{{ data.stats.ncr.percent }}%</span>
+        </div>
+        <div class="class-card-volumes">
+          {{ "{:,.0f}".format(data.stats.ncr.volume_mm3) }} mm³
+          <span class="vol-sep">·</span>
+          {{ data.stats.ncr.volume_cm3 }} cm³
+          <span class="vol-sep">·</span>
+          Ø {{ data.stats.ncr.diametre_mm }} mm
+        </div>
+        <div class="class-bar-wrap">
+          <div class="class-bar bar-ncr" data-pct="{{ data.stats.ncr.percent }}" style="width:0%"></div>
+        </div>
+      </div>
+
+      <!-- ED -->
+      <div class="class-card">
+        <div class="class-card-header">
+          <span class="class-dot dot-ed"></span>
+          <span class="class-card-title">Œdème / ED</span>
+          <span class="class-card-pct pct-ed">{{ data.stats.ed.percent }}%</span>
+        </div>
+        <div class="class-card-volumes">
+          {{ "{:,.0f}".format(data.stats.ed.volume_mm3) }} mm³
+          <span class="vol-sep">·</span>
+          {{ data.stats.ed.volume_cm3 }} cm³
+          <span class="vol-sep">·</span>
+          Ø {{ data.stats.ed.diametre_mm }} mm
+        </div>
+        <div class="class-bar-wrap">
+          <div class="class-bar bar-ed" data-pct="{{ data.stats.ed.percent }}" style="width:0%"></div>
+        </div>
+      </div>
+
+      <!-- ET -->
+      <div class="class-card">
+        <div class="class-card-header">
+          <span class="class-dot dot-et"></span>
+          <span class="class-card-title">Tumeur active / ET</span>
+          <span class="class-card-pct pct-et">{{ data.stats.et.percent }}%</span>
+        </div>
+        <div class="class-card-volumes">
+          {{ "{:,.0f}".format(data.stats.et.volume_mm3) }} mm³
+          <span class="vol-sep">·</span>
+          {{ data.stats.et.volume_cm3 }} cm³
+          <span class="vol-sep">·</span>
+          Ø {{ data.stats.et.diametre_mm }} mm
+        </div>
+        <div class="class-bar-wrap">
+          <div class="class-bar bar-et" data-pct="{{ data.stats.et.percent }}" style="width:0%"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="stats-divider"></div>
+
+    <!-- Info rows -->
+    <div class="info-rows">
+      <div class="info-row">
+        <span class="info-label">Coupes avec tumeur</span>
+        <span class="info-value">{{ data.stats.total_tumor_slices }} / {{ data.stats.total_slices }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Taille de voxel</span>
+        <span class="info-value">{{ data.stats.voxel_size_mm3 }} mm³</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Coupes affichées</span>
+        <span class="info-value">50 – 130</span>
+      </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="legend-box">
+      <div class="legend-title">Légende des couleurs</div>
+      <div class="legend-item"><span class="legend-swatch swatch-ncr"></span><span>Nécrose (NCR) — Classe 1</span></div>
+      <div class="legend-item"><span class="legend-swatch swatch-ed"></span><span>Œdème (ED) — Classe 2</span></div>
+      <div class="legend-item"><span class="legend-swatch swatch-et"></span><span>Tumeur active (ET) — Classe 3</span></div>
+      <div class="legend-item"><span class="legend-swatch swatch-bg"></span><span>Fond / Tissu sain — Classe 0</span></div>
+    </div>
+
+    <!-- ── Score de confiance du modèle ──────────────────────────────────── -->
+    {% if data.confidence is defined and data.confidence %}
+    {% set c = data.confidence %}
+    <div class="stats-divider"></div>
+    <div class="confidence-section">
+      <div class="confidence-title">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+        Score de confiance
+      </div>
+
+      <!-- Globale -->
+      <div class="conf-row conf-global-row">
+        <span class="conf-label">Globale</span>
+        <div class="conf-bar-wrap">
+          <div class="conf-bar conf-bar-global" data-pct="{{ c.global }}" style="width:0%"></div>
+        </div>
+        <span class="conf-value {% if c.uncertain %}conf-low-text{% elif c.global >= 85 %}conf-high-text{% else %}conf-mid-text{% endif %}">
+          {{ c.global }}%
+        </span>
+      </div>
+
+      {% if data.stats.tumor_detected %}
+      <!-- Par sous-région -->
+      {% for label, key, cls in [('NCR', 'ncr', 'ncr'), ('ED', 'ed', 'ed'), ('ET', 'et', 'et')] %}
+      <div class="conf-row">
+        <span class="conf-label">
+          <span class="class-dot dot-{{ cls }}"></span>{{ label }}
+        </span>
+        <div class="conf-bar-wrap">
+          <div class="conf-bar conf-bar-{{ cls }}" data-pct="{{ c[key] }}" style="width:0%"></div>
+        </div>
+        <span class="conf-value">{{ c[key] }}%</span>
+      </div>
+      {% endfor %}
+      {% endif %}
+
+      {% if c.uncertain %}
+      <div class="conf-uncertain-note">
+        ⚠ Confiance faible — résultat à vérifier par un spécialiste
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Disclaimer -->
+    <p class="disclaimer">⚠ Usage académique uniquement. Les résultats doivent être interprétés par un professionnel de santé.</p>
+
+  </aside>
+
+  <!-- ══════════════════════════════════════════════════════════════════════════
+       RIGHT — Image viewer
+  ═══════════════════════════════════════════════════════════════════════════ -->
+  <section class="viewer-section">
+
+    <!-- Slice heading -->
+    <div class="viewer-header">
+      <h2 id="slice-title" class="viewer-title">Coupe axiale N° — / {{ data.stats.total_slices }}</h2>
+      <div class="viewer-badges">
+        <span id="tumor-badge" class="badge badge-tumor" hidden>Tumeur</span>
+        <span class="badge badge-info">Vue de dessus (axiale)</span>
+      </div>
+    </div>
+
+    <!-- ── 3 images ──────────────────────────────────────────────────────── -->
+    <div class="img-grid">
+      <div class="img-panel">
+        <div class="img-wrap">
+          <img id="img-irm" src="" alt="IRM FLAIR" class="brain-img" />
+        </div>
+        <div class="img-label">
+          <span class="img-label-dot" style="background:#64b5f6"></span>
+          IRM Original (FLAIR)
+        </div>
+      </div>
+      <div class="img-panel">
+        <div class="img-wrap">
+          <img id="img-seg" src="" alt="Segmentation" class="brain-img" />
+        </div>
+        <div class="img-label">
+          <span class="img-label-dot" style="background:#ef4444"></span>
+          Segmentation prédite
+        </div>
+      </div>
+      <div class="img-panel">
+        <div class="img-wrap">
+          <img id="img-overlay" src="" alt="Overlay" class="brain-img" />
+        </div>
+        <div class="img-label">
+          <span class="img-label-dot" style="background:#eab308"></span>
+          Overlay (IRM + tumeur)
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Navigation ───────────────────────────────────────────────────── -->
+    <div class="slice-nav">
+      <button class="nav-btn" id="prev-btn" title="Coupe précédente (←)" disabled>
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M12.79 5.23a.75.75 0 01-.02 1.06L8.832 10l3.938 3.71a.75.75 0 11-1.04 1.08l-4.5-4.25a.75.75 0 010-1.08l4.5-4.25a.75.75 0 011.06.02z" clip-rule="evenodd"/></svg>
+      </button>
+
+      <div class="slider-wrap">
+        <input type="range" id="slice-slider" class="slice-slider" min="0" value="0" />
+      </div>
+
+      <button class="nav-btn" id="next-btn" title="Coupe suivante (→)" disabled>
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd"/></svg>
+      </button>
+    </div>
+
+    <!-- Per-slice stats + keyboard hint -->
+    <div class="slice-bottom-bar">
+      <div class="slice-stats">
+        <div class="sstat">
+          <span class="sstat-dot dot-ncr"></span>
+          <span class="sstat-label">NCR</span>
+          <strong class="sstat-val" id="ss-ncr">0</strong>
+          <span class="sstat-unit">px</span>
+        </div>
+        <div class="sstat">
+          <span class="sstat-dot dot-ed"></span>
+          <span class="sstat-label">ED</span>
+          <strong class="sstat-val" id="ss-ed">0</strong>
+          <span class="sstat-unit">px</span>
+        </div>
+        <div class="sstat">
+          <span class="sstat-dot dot-et"></span>
+          <span class="sstat-label">ET</span>
+          <strong class="sstat-val" id="ss-et">0</strong>
+          <span class="sstat-unit">px</span>
+        </div>
+      </div>
+      <p class="keyboard-hint">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path d="M2.5 4A1.5 1.5 0 001 5.5v9A1.5 1.5 0 002.5 16h15a1.5 1.5 0 001.5-1.5v-9A1.5 1.5 0 0017.5 4h-15zM3 6h14a.5.5 0 010 1H3a.5.5 0 010-1zm0 3h3a.5.5 0 010 1H3a.5.5 0 010-1zm0 3h3a.5.5 0 010 1H3a.5.5 0 010-1zm5-3h4a.5.5 0 010 1H8a.5.5 0 010-1zm0 3h4a.5.5 0 010 1H8a.5.5 0 010-1zm6-3h3a.5.5 0 010 1h-3a.5.5 0 010-1zm0 3h3a.5.5 0 010 1h-3a.5.5 0 010-1z"/></svg>
+        Utilisez ← → pour naviguer entre les coupes
+      </p>
+    </div>
+
+    <!-- ── Histogram ─────────────────────────────────────────────────────── -->
+    <div class="histo-section">
+      <div class="histo-header">
+        <span class="histo-title">Répartition de la tumeur par coupe</span>
+        <span class="histo-legend">
+          <span class="histo-leg-dot" style="background:#3b82f6"></span> Coupes affichées
+          <span class="histo-leg-dot" style="background:#ef4444; margin-left:.6rem"></span> Coupe active
+        </span>
+      </div>
+      <canvas id="histogram-canvas" class="histogram-canvas"></canvas>
+      <div class="histo-labels">
+        <span>Coupe 0</span>
+        <span>Coupe {{ data.stats.total_slices // 2 }}</span>
+        <span>Coupe {{ data.stats.total_slices - 1 }}</span>
+      </div>
+    </div>
+
+    <!-- ── Thumbnail gallery ─────────────────────────────────────────────── -->
+    <div class="thumb-section">
+      <div class="thumb-header">
+        <span class="thumb-title">Coupes avec tumeur</span>
+        <span class="thumb-count" id="thumb-count"></span>
+      </div>
+      <div class="thumb-strip" id="thumb-strip">
+        <!-- built by JS -->
+      </div>
+    </div>
+
+  </section>
+
+</main>
+
+<!-- ══ FOOTER ════════════════════════════════════════════════════════════════ -->
+<footer class="site-footer">
+  <p>PFA Génie Informatique 2025-2026 &nbsp;·&nbsp; Attention U-Net &nbsp;·&nbsp; BraTS 2020 &nbsp;·&nbsp; PyTorch + Flask</p>
+</footer>
+
+<!-- ══ JSON data ═════════════════════════════════════════════════════════════ -->
+<script id="app-data" type="application/json">
+{
+  "slices":            {{ data.slices | tojson }},
+  "bestSliceArrayIdx": {{ data.best_slice_array_idx }},
+  "tumorPerSlice":     {{ data.tumor_per_slice | tojson }},
+  "sessionId":         "{{ session_id }}",
+  "totalSlices":       {{ data.stats.total_slices }}
+}
+</script>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

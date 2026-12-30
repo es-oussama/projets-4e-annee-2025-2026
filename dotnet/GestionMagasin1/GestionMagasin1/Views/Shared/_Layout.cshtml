@@ -1,0 +1,67 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>GestionMagasin</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="~/Content/site.css" rel="stylesheet" />
+</head>
+
+<body>
+    @if (User.Identity.IsAuthenticated)
+    {
+        <div class="app-container">
+
+            <aside class="app-sidebar">
+                <div class="sidebar-title">
+                    <img src="~/IMG/ChatGPT Image 2 janv. 2026, 15_33_45.png" alt="Logo" style="height:40px; vertical-align:middle" />
+                </div>
+
+                <a href="/Dashboard" class="sidebar-link">
+                    <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+                </a>
+
+                <a href="/Produits" class="sidebar-link">
+                    <i class="bi bi-box"></i><span>Produits</span>
+                </a>
+
+                <a href="/Ventes/Create" class="sidebar-link">
+                    <i class="bi bi-cart"></i><span>Ventes</span>
+                </a>
+
+                <a href="/Achats/Create" class="sidebar-link">
+                    <i class="bi bi-truck"></i><span>Achats</span>
+                </a>
+
+                <a href="/Fournisseurs" class="sidebar-link">
+                    <i class="bi bi-people"></i><span>Fournisseurs</span>
+                </a>
+
+                @if (User.IsInRole("Admin"))
+                {
+                    <a href="/Admin/Users" class="sidebar-link">
+                        <i class="bi bi-shield-lock"></i><span>Utilisateurs</span>
+                    </a>
+                }
+
+                <div class="sidebar-spacer"></div>
+
+                <a href="/Account/Logout" class="sidebar-link logout">
+                    <i class="bi bi-box-arrow-right"></i><span>Logout</span>
+                </a>
+            </aside>
+
+            <main class="app-content">
+                @RenderBody()
+            </main>
+
+        </div>
+    }
+    else
+    {
+        @RenderBody()
+    }
+</body>
+</html>

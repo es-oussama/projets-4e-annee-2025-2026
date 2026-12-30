@@ -1,0 +1,53 @@
+﻿@{
+    var fournisseurs = ViewBag.Fournisseurs as List<GestionMagasin1.Models.Fournisseur>;
+    var produits = ViewBag.Produits as List<GestionMagasin1.Models.Produit>;
+}
+
+<div class="fade-in">
+    <div class="card p-4 slide-up" style="max-width:700px;margin:auto;">
+        <h3 class="mb-4 text-center">
+            <i class="bi bi-truck"></i> Nouvel Achat
+        </h3>
+
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+
+            <div class="mb-3">
+                <label>Fournisseur</label>
+                <select name="fournisseurId" class="form-control">
+                    @foreach (var f in fournisseurs)
+                    {
+                        <option value="@f.IdFournisseur">@f.Nom</option>
+                    }
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label>Produit</label>
+                <select name="produitId" class="form-control">
+                    @foreach (var p in produits)
+                    {
+                        <option value="@p.IdProduit">
+                            @p.Nom (Stock: @p.QuantiteStock)
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label>Quantité</label>
+                <input type="number" name="quantite" class="form-control" min="1" required />
+            </div>
+
+            <div class="mb-4">
+                <label>Prix d'achat unitaire</label>
+                <input type="number" name="prixAchat" step="0.01" class="form-control" required />
+            </div>
+
+            <button class="btn btn-primary w-100">
+                <i class="bi bi-check-circle"></i> Valider Achat
+            </button>
+        }
+    </div>
+</div>

@@ -1,0 +1,84 @@
+﻿@model GestionMagasin1.Models.AchatViewModel
+@using System.Web
+
+@{
+    Layout = null;
+    var qrPayload = $"ACHAT|ID={Model.IdAchat}|TOTAL={Model.Total}";
+    var qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=140x140&margin=6&data="
+                + HttpUtility.UrlEncode(qrPayload);
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Achat - Facture</title>
+    <style>
+        :root{--muted:#7a869a;--accent:#111827}
+        body{font-family: Inter, Roboto, Arial, sans-serif; color:var(--accent); font-size:12px; margin:0; background:#fff}
+        .sheet{width:780px; margin:18px auto; padding:28px}
+        .header{display:flex;align-items:flex-start;justify-content:space-between}
+        .brand{font-weight:700;letter-spacing:.4px;font-size:16px}
+        .meta{font-size:12px;color:var(--muted);margin-top:6px}
+        .meta b{color:var(--accent);font-weight:600}
+        .qr{width:140px}
+        .card{border-top:1px solid #eef2f6;margin-top:20px;padding-top:18px}
+        table{width:100%;border-collapse:collapse;font-size:12px}
+        thead th{color:var(--muted);text-align:left;padding:10px 6px;font-weight:600;font-size:12px}
+        tbody td{padding:10px 6px;border-bottom:1px solid #f1f5f9}
+        .text-right{text-align:right}
+        .total-box{display:flex;justify-content:flex-end;margin-top:14px}
+        .total{background:#111827;color:#fff;padding:10px 16px;border-radius:6px;font-weight:700}
+        .footer{margin-top:30px;color:var(--muted);font-size:11px;text-align:center}
+    </style>
+</head>
+<body>
+    <div class="sheet">
+        <div class="header">
+            <div style="display:flex;align-items:center;gap:12px">
+                <img src="@Url.Content("~/IMG/ChatGPT Image 2 janv. 2026, 15_33_45.png")" alt="Logo" style="height:72px" />
+                <div class="brand">GestionMagasin</div>
+                <div class="meta">
+                    <div><b>Achat #</b> @Model.IdAchat</div>
+                    <div><b>Date</b> @Model.DateAchat</div>
+                    <div><b>Fournisseur</b> @(string.IsNullOrEmpty(Model.Fournisseur) ? "—" : Model.Fournisseur)</div>
+                </div>
+            </div>
+
+            <div class="qr">
+                <img src="@qrUrl" alt="QR" style="width:100%;border-radius:8px;border:1px solid #e6eef6" />
+            </div>
+        </div>
+
+        <div class="card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Produit</th>
+                        <th style="width:80px">Qté</th>
+                        <th style="width:110px">Prix</th>
+                        <th class="text-right" style="width:120px">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var l in Model.Lignes)
+                    {
+                        <tr>
+                            <td>@l.Produit</td>
+                            <td>@l.Quantite</td>
+                            <td>@String.Format("{0:0.00}", l.PrixAchat) DH</td>
+                            <td class="text-right">@String.Format("{0:0.00}", l.Total) DH</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <div class="total-box">
+                <div class="total">TOTAL: @String.Format("{0:0.00}", Model.Total) DH</div>
+            </div>
+        </div>
+
+        <div class="footer">Document généré par GestionMagasin — Vérifier QR pour authentification</div>
+    </div>
+</body>
+</html>

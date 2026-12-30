@@ -1,0 +1,1867 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Révision Big Data — HDFS · MapReduce/YARN · Pig | EMSI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --bg:#0c0f14; --bg2:#11151c; --panel:#151a23; --panel2:#1b212c;
+  --line:#262d3a; --line2:#333b4a;
+  --txt:#e7ecf3; --muted:#9aa6b8; --faint:#6b7689;
+  --amber:#ffc043; --amber2:#ffd277; --amberdim:#3a2f12;
+  --teal:#3ad6c5; --tealdim:#0f2e2b;
+  --violet:#a98bff; --violetdim:#241c3e;
+  --red:#ff6b6b; --reddim:#3a1717;
+  --green:#5fd97a; --greendim:#15301d;
+  --blue:#5aa9ff; --bluedim:#15263d;
+  --pink:#ff8bc4;
+  --radius:16px; --radius-sm:10px;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+  --disp:'Bricolage Grotesque',sans-serif;
+  --body:'Hanken Grotesk',sans-serif;
+  --shadow:0 18px 40px -18px rgba(0,0,0,.7);
+}
+html:not(.dark){
+  --bg:#f6f4ee; --bg2:#fffdf7; --panel:#ffffff; --panel2:#f3f0e8;
+  --line:#e3ddd0; --line2:#d3ccbb;
+  --txt:#1c2230; --muted:#52607a; --faint:#7e889b;
+  --amber:#b8770a; --amber2:#946008; --amberdim:#f6ecd2;
+  --teal:#0c8074; --tealdim:#dcf2ef;
+  --violet:#6b4fd0; --violetdim:#ece6fb;
+  --red:#cc3b3b; --reddim:#fbe4e4;
+  --green:#2c8c47; --greendim:#e1f3e6;
+  --blue:#2563c9; --bluedim:#e2ecfb;
+  --shadow:0 18px 40px -22px rgba(40,30,10,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{
+  background:var(--bg);color:var(--txt);font-family:var(--body);
+  line-height:1.65;font-size:16.5px;-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(circle at 12% -8%,rgba(255,192,67,.07),transparent 45%),radial-gradient(circle at 92% 4%,rgba(58,214,197,.06),transparent 40%);
+  background-attachment:fixed;
+}
+h1,h2,h3,h4{font-family:var(--disp);line-height:1.12;letter-spacing:-.02em}
+a{color:var(--teal);text-decoration:none}
+a:hover{text-decoration:underline}
+code,kbd{font-family:var(--mono);font-size:.86em}
+
+/* ============ PROGRESS ============ */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:120;
+  background:linear-gradient(90deg,var(--amber),var(--teal));box-shadow:0 0 12px var(--amber)}
+
+/* ============ NAV ============ */
+nav{position:sticky;top:0;z-index:100;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav-in{max-width:1280px;margin:0 auto;padding:11px 22px;display:flex;align-items:center;gap:18px}
+.brand{font-family:var(--disp);font-weight:800;font-size:1.08rem;display:flex;align-items:center;gap:9px;white-space:nowrap}
+.brand .el{font-size:1.25rem;filter:drop-shadow(0 0 6px rgba(255,192,67,.4))}
+.brand small{color:var(--amber);font-weight:600}
+.nav-links{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.nav-links a{color:var(--muted);font-weight:600;font-size:.83rem;padding:7px 11px;border-radius:9px;transition:.18s}
+.nav-links a:hover{color:var(--txt);background:var(--panel);text-decoration:none}
+.toggle{background:var(--panel);border:1px solid var(--line);color:var(--txt);width:40px;height:40px;
+  border-radius:11px;cursor:pointer;font-size:1.05rem;display:grid;place-items:center;transition:.2s}
+.toggle:hover{border-color:var(--amber);transform:rotate(-12deg)}
+
+/* ============ LAYOUT ============ */
+.wrap{max-width:1280px;margin:0 auto;padding:0 22px}
+.layout{display:grid;grid-template-columns:240px 1fr;gap:40px;align-items:start}
+aside{position:sticky;top:80px;max-height:calc(100vh - 100px);overflow-y:auto;padding:8px 0 40px;
+  border-right:1px solid var(--line);font-size:.85rem}
+aside::-webkit-scrollbar{width:6px}aside::-webkit-scrollbar-thumb{background:var(--line2);border-radius:6px}
+.toc-h{font-family:var(--disp);font-weight:800;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--faint);margin:18px 0 7px}
+aside a{display:block;color:var(--muted);padding:5px 12px 5px 13px;border-left:2px solid transparent;
+  transition:.15s;font-weight:500}
+aside a:hover{color:var(--txt);text-decoration:none}
+aside a.active{color:var(--amber);border-left-color:var(--amber);background:var(--amberdim);font-weight:600}
+main{min-width:0;padding-bottom:80px}
+
+/* ============ HERO ============ */
+header.hero{padding:60px 0 30px;position:relative;overflow:hidden}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:.74rem;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--amber);border:1px solid var(--amberdim);
+  background:var(--amberdim);padding:6px 13px;border-radius:30px;margin-bottom:18px}
+.hero h1{font-size:clamp(2.3rem,6vw,4.1rem);font-weight:800;margin-bottom:14px}
+.hero h1 .grad{background:linear-gradient(110deg,var(--amber),var(--teal) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{font-size:1.12rem;color:var(--muted);max-width:680px;margin-bottom:26px}
+.hero-stats{display:flex;gap:14px;flex-wrap:wrap}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 20px;min-width:120px}
+.stat b{font-family:var(--disp);font-size:1.7rem;font-weight:800;display:block;color:var(--amber)}
+.stat span{font-size:.78rem;color:var(--muted)}
+.exambar{margin-top:30px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--reddim);
+  border:1px solid color-mix(in srgb,var(--red) 35%,transparent);border-radius:14px;padding:16px 20px}
+.exambar .ico{font-size:1.5rem}
+.exambar b{color:var(--red)}
+
+/* ============ SECTIONS ============ */
+section{scroll-margin-top:84px;padding:46px 0 8px;border-top:1px solid var(--line)}
+.chapter-head{display:flex;align-items:center;gap:16px;margin-bottom:8px}
+.chip{font-family:var(--mono);font-size:.78rem;font-weight:700;padding:6px 13px;border-radius:9px;white-space:nowrap}
+.chip.c1{background:var(--bluedim);color:var(--blue)}
+.chip.c2{background:var(--tealdim);color:var(--teal)}
+.chip.c3{background:var(--violetdim);color:var(--violet)}
+.chip.c4{background:var(--amberdim);color:var(--amber)}
+.chip.atl{background:var(--greendim);color:var(--green)}
+h2.sec{font-size:clamp(1.7rem,3.6vw,2.4rem);font-weight:800;margin:6px 0 6px}
+h3{font-size:1.4rem;font-weight:700;margin:34px 0 12px;padding-bottom:7px;border-bottom:2px dotted var(--line2)}
+h4{font-size:1.12rem;font-weight:700;margin:24px 0 10px;color:var(--amber2)}
+.sec-sub{color:var(--muted);font-size:1.02rem;margin-bottom:8px}
+p{margin:11px 0}
+ul,ol{margin:11px 0 11px 24px}li{margin:6px 0}
+strong{color:var(--txt);font-weight:700}
+mark{background:var(--amberdim);color:var(--amber2);padding:1px 6px;border-radius:5px;font-weight:600}
+.kw{color:var(--teal);font-weight:600;font-family:var(--mono);font-size:.9em}
+
+/* ============ CARDS ============ */
+.grid{display:grid;gap:16px;margin:18px 0}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;
+  box-shadow:var(--shadow)}
+.card h4{margin-top:0}
+.card.flat{box-shadow:none}
+
+/* ============ CALLOUTS ============ */
+.box{border-radius:var(--radius);padding:17px 20px 17px 52px;margin:18px 0;position:relative;border:1px solid var(--line);
+  background:var(--panel)}
+.box::before{position:absolute;left:16px;top:15px;font-size:1.25rem;line-height:1}
+.box .bt{font-family:var(--disp);font-weight:800;font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;
+  display:block;margin-bottom:5px}
+.box p:first-of-type{margin-top:0}.box p:last-child{margin-bottom:0}
+.box.imp{background:var(--reddim);border-color:color-mix(in srgb,var(--red) 40%,transparent)}
+.box.imp::before{content:"⚠️"}.box.imp .bt{color:var(--red)}
+.box.hot{background:var(--amberdim);border-color:color-mix(in srgb,var(--amber) 40%,transparent)}
+.box.hot::before{content:"🔥"}.box.hot .bt{color:var(--amber)}
+.box.def{background:var(--violetdim);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+.box.def::before{content:"📌"}.box.def .bt{color:var(--violet)}
+.box.tip{background:var(--tealdim);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.box.tip::before{content:"💡"}.box.tip .bt{color:var(--teal)}
+.box.err{background:var(--reddim);border-color:color-mix(in srgb,var(--red) 40%,transparent)}
+.box.err::before{content:"❌"}.box.err .bt{color:var(--red)}
+.box.qr{background:var(--greendim);border-color:color-mix(in srgb,var(--green) 40%,transparent)}
+.box.qr::before{content:"🚀"}.box.qr .bt{color:var(--green)}
+.box.concept{background:var(--bluedim);border-color:color-mix(in srgb,var(--blue) 40%,transparent)}
+.box.concept::before{content:"🧠"}.box.concept .bt{color:var(--blue)}
+
+/* ============ TABLES ============ */
+.tw{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:var(--radius)}
+table{width:100%;border-collapse:collapse;font-size:.92rem;min-width:480px}
+th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--panel2);font-family:var(--disp);font-weight:700;font-size:.82rem;letter-spacing:.02em;color:var(--amber2)}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--panel)}
+td code{color:var(--teal)}
+
+/* ============ CODE ============ */
+.code{background:#0a0d12;border:1px solid var(--line);border-radius:var(--radius);margin:16px 0;overflow:hidden}
+html:not(.dark) .code{background:#1a1f29}
+.code-h{display:flex;align-items:center;gap:8px;padding:9px 15px;background:rgba(255,255,255,.03);
+  border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.74rem;color:var(--faint)}
+.code-h .dot{width:10px;height:10px;border-radius:50%}
+.code-h .d1{background:#ff5f56}.code-h .d2{background:#ffbd2e}.code-h .d3{background:#27c93f}
+.code-h .fn{margin-left:8px;color:var(--muted)}
+.code pre{margin:0;padding:16px 18px;overflow-x:auto;font-family:var(--mono);font-size:.82rem;line-height:1.7;color:#cdd6e3}
+html:not(.dark) .code pre{color:#dde3ee}
+.code pre::-webkit-scrollbar{height:8px}.code pre::-webkit-scrollbar-thumb{background:var(--line2);border-radius:8px}
+.cm{color:#5f6b7e;font-style:italic}      /* comment */
+.kw2{color:#ff9d5c;font-weight:600}        /* keyword */
+.ty{color:#5cc9ff}                          /* type */
+.st{color:#8ee07a}                          /* string */
+.fn2{color:#ffc043}                         /* function/method */
+.nm{color:#e0a3ff}                          /* number */
+.cmd-line{color:#8ee07a}
+
+/* line-by-line annotated code */
+.lbl{margin:18px 0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--panel)}
+.lbl-row{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);border-bottom:1px solid var(--line)}
+.lbl-row:last-child{border-bottom:none}
+.lbl-row:nth-child(even){background:rgba(255,255,255,.012)}
+.lbl-code{font-family:var(--mono);font-size:.78rem;padding:10px 14px;color:#cdd6e3;background:#0a0d12;
+  white-space:pre-wrap;word-break:break-word;border-right:1px solid var(--line)}
+html:not(.dark) .lbl-code{background:#1a1f29;color:#dde3ee}
+.lbl-exp{padding:10px 14px;font-size:.86rem;color:var(--muted)}
+.lbl-exp b{color:var(--amber2)}
+@media(max-width:680px){.lbl-row{grid-template-columns:1fr}.lbl-code{border-right:none;border-bottom:1px solid var(--line)}}
+
+/* ============ COLLAPSE ============ */
+details{border:1px solid var(--line);border-radius:var(--radius);margin:16px 0;background:var(--panel);overflow:hidden}
+details[open]{box-shadow:var(--shadow)}
+summary{cursor:pointer;padding:16px 20px;font-family:var(--disp);font-weight:700;font-size:1.02rem;
+  list-style:none;display:flex;align-items:center;gap:11px;transition:.15s}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";color:var(--amber);font-size:1.1rem;transition:.2s;display:inline-block}
+details[open] summary::before{transform:rotate(90deg)}
+summary:hover{background:var(--panel2)}
+.det-body{padding:4px 22px 20px}
+.q-badge{margin-left:auto;font-family:var(--mono);font-size:.7rem;padding:3px 9px;border-radius:20px;
+  background:var(--violetdim);color:var(--violet);font-weight:700}
+
+/* ============ FLOW DIAGRAM ============ */
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px;margin:18px 0}
+.flow .node{flex:1;min-width:130px;background:var(--panel2);border:1px solid var(--line2);border-radius:12px;
+  padding:13px 15px;position:relative}
+.flow .node .n{font-family:var(--mono);font-size:.68rem;color:var(--amber);font-weight:700}
+.flow .node b{display:block;font-family:var(--disp);font-size:1rem;margin:2px 0}
+.flow .node span{font-size:.8rem;color:var(--muted)}
+.flow .arr{display:flex;align-items:center;color:var(--faint);font-size:1.4rem}
+@media(max-width:640px){.flow .arr{transform:rotate(90deg)}.flow{flex-direction:column}}
+
+/* pill list */
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.pill{background:var(--panel2);border:1px solid var(--line);border-radius:30px;padding:5px 13px;font-size:.82rem;font-family:var(--mono)}
+.pill b{color:var(--teal)}
+
+/* keyvalue */
+.kv{display:grid;grid-template-columns:auto 1fr;gap:0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin:16px 0}
+.kv>div{padding:10px 15px;border-bottom:1px solid var(--line)}
+.kv>div:nth-child(odd){background:var(--panel2);font-family:var(--mono);font-size:.82rem;color:var(--amber2);font-weight:600;border-right:1px solid var(--line)}
+.kv>div:nth-child(even){font-size:.9rem}
+.kv>div:nth-last-child(-n+2){border-bottom:none}
+
+/* quiz */
+.quiz{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 22px;margin:16px 0}
+.quiz .qn{font-family:var(--disp);font-weight:700;font-size:1.02rem;margin-bottom:8px;display:flex;gap:10px}
+.quiz .qn .num{color:var(--amber);font-family:var(--mono)}
+.reveal{margin-top:10px}
+.reveal summary{padding:9px 14px;background:var(--greendim);border-radius:9px;font-size:.86rem;color:var(--green);font-weight:700;border:1px solid color-mix(in srgb,var(--green) 30%,transparent)}
+.reveal summary::before{content:"✓";color:var(--green)}
+.reveal .det-body{padding:12px 4px 2px}
+.reveal{border:none;background:transparent;box-shadow:none}
+
+hr.soft{border:none;border-top:1px dashed var(--line2);margin:30px 0}
+.foot{border-top:1px solid var(--line);margin-top:40px;padding:34px 0 60px;color:var(--faint);font-size:.86rem;text-align:center}
+.foot b{color:var(--amber)}
+.tagrow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0}
+.tag{font-family:var(--mono);font-size:.72rem;background:var(--panel2);border:1px solid var(--line);padding:3px 9px;border-radius:6px;color:var(--muted)}
+.backtop{position:fixed;bottom:22px;right:22px;width:46px;height:46px;border-radius:50%;background:var(--amber);
+  color:#1a1205;border:none;font-size:1.2rem;cursor:pointer;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;z-index:90;font-weight:700}
+.backtop.show{opacity:1;pointer-events:auto}
+.backtop:hover{transform:translateY(-3px)}
+
+@media(max-width:980px){
+  .layout{grid-template-columns:1fr}
+  aside{display:none}
+  .g2,.g3{grid-template-columns:1fr}
+  .nav-links{display:none}
+}
+.mini-note{font-size:.82rem;color:var(--faint);font-style:italic;margin-top:6px}
+.num-badge{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--amberdim);color:var(--amber);font-family:var(--mono);font-weight:700;font-size:.8rem;margin-right:8px}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<nav>
+  <div class="nav-in">
+    <div class="brand"><span class="el">🐘</span> Big&nbsp;Data <small>· Révision Exam</small></div>
+    <div class="nav-links">
+      <a href="#ch1">Généralités</a>
+      <a href="#ch2">HDFS</a>
+      <a href="#ch3">MapReduce/YARN</a>
+      <a href="#ch4">Pig</a>
+      <a href="#cheat">Cheatsheets</a>
+      <a href="#exam">Exam blanc</a>
+    </div>
+    <button class="toggle" id="themeBtn" title="Mode clair / sombre">🌙</button>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="hero-tag">🐘 EMSI · Écosystème Big Data · Pr. N. El Faddouli · 2025-2026</span>
+    <h1>Le guide ultime pour <span class="grad">cartonner</span> à l'exam Big Data</h1>
+    <p class="lead">Tout le cours, les 5 ateliers corrigés, le code MapReduce &amp; Pig expliqué <strong>ligne par ligne</strong>, les pièges du prof, et un exam blanc complet. Conçu pour viser la meilleure note.</p>
+    <div class="hero-stats">
+      <div class="stat"><b>4</b><span>chapitres couverts</span></div>
+      <div class="stat"><b>5</b><span>ateliers corrigés</span></div>
+      <div class="stat"><b>6</b><span>jobs MapReduce</span></div>
+      <div class="stat"><b>15+</b><span>scripts Pig</span></div>
+    </div>
+    <div class="exambar">
+      <span class="ico">🎯</span>
+      <div><b>Structure de l'examen :</b> Questions de cours sur les 4 chapitres (Généralités, HDFS, MapReduce/YARN, Pig) + <b>écriture de code Pig</b> + <b>écriture / analyse de code MapReduce</b>.</div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+<div class="layout">
+
+<!-- ============ SIDEBAR ============ -->
+<aside id="toc">
+  <div class="toc-h">Chapitre 1</div>
+  <a href="#ch1">Généralités &amp; Écosystème</a>
+  <a href="#ch1-hist">Historique Hadoop</a>
+  <a href="#ch1-eco">Composants de l'écosystème</a>
+  <a href="#ch1-modes">Modes d'exécution</a>
+  <div class="toc-h">Chapitre 2 — HDFS</div>
+  <a href="#ch2">Concepts HDFS</a>
+  <a href="#ch2-arch">Architecture (NameNode...)</a>
+  <a href="#ch2-rw">Lecture / Écriture</a>
+  <a href="#ch2-fed">HA &amp; Fédération</a>
+  <a href="#ch2-cmd">Commandes HDFS</a>
+  <a href="#atl1">Atelier 1 — Mono-nœud</a>
+  <a href="#atl2">Atelier 2 — Multi-nœuds</a>
+  <div class="toc-h">Chapitre 3 — MR/YARN</div>
+  <a href="#ch3">MapReduce</a>
+  <a href="#ch3-phases">Phases Map/Shuffle/Reduce</a>
+  <a href="#ch3-classes">Classes &amp; Splits</a>
+  <a href="#ch3-exec">Étapes d'exécution</a>
+  <a href="#ch3-yarn">YARN</a>
+  <a href="#atl3">Atelier 3 — Code Java</a>
+  <a href="#atl4">Atelier 4 — Config YARN</a>
+  <div class="toc-h">Chapitre 4 — Pig</div>
+  <a href="#ch4">Pig &amp; Pig Latin</a>
+  <a href="#ch4-model">Modèle de données</a>
+  <a href="#ch4-ops">Opérateurs</a>
+  <a href="#ch4-flat">FLATTEN &amp; fonctions</a>
+  <a href="#atl5">Atelier 5 — vol.csv</a>
+  <a href="#ex-pig">Exercices bank.csv</a>
+  <div class="toc-h">Révision finale</div>
+  <a href="#cheat">Cheatsheets</a>
+  <a href="#traps">Pièges du prof</a>
+  <a href="#exam">Examen blanc</a>
+</aside>
+
+<!-- ============ MAIN ============ -->
+<main>
+
+<!-- ========================================================= -->
+<!-- CHAPITRE 1 -->
+<!-- ========================================================= -->
+<section id="ch1">
+  <div class="chapter-head"><span class="chip c1">CHAPITRE 1</span></div>
+  <h2 class="sec">Généralités &amp; Écosystème Hadoop</h2>
+  <p class="sec-sub">Pourquoi le Big Data existe, comment Hadoop est né, et qui fait quoi dans l'écosystème.</p>
+
+  <div class="box concept">
+    <span class="bt">Concept fondateur</span>
+    <p>Le <strong>problème</strong> : lire de gros volumes prend trop de temps sur un seul disque. Lire <strong>2 To à 1000 Mb/s</strong> prend <mark>2h46min sur 1 disque</mark>, mais seulement <mark>~10 s sur 1000 disques</mark>. La <strong>solution</strong> = le <strong>traitement parallèle / calcul distribué</strong> : plusieurs ordinateurs apparaissent comme un seul super-ordinateur, communiquant par passage de messages.</p>
+  </div>
+
+  <div class="box hot">
+    <span class="bt">Question à très haute probabilité</span>
+    <p>« <em>Quels sont les défis d'un système distribué ?</em> » → Réponse à mémoriser : <strong>Hétérogénéité</strong> (matériel/OS), <strong>Ouverture</strong>, <strong>Évolutivité</strong> (scalabilité), <strong>Sécurité</strong>, <strong>Concurrence</strong>, <strong>Tolérance aux pannes</strong>, <strong>Transparence</strong>.</p>
+    <p class="mini-note">Moyen mnémo : « <b>H-O-É-S-C-T-T</b> » → « Hé, On Évite Sûrement Ces Trois Trucs ».</p>
+  </div>
+
+  <h3 id="ch1-hist">Historique de Hadoop (dates clés)</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Année</th><th>Événement</th></tr></thead>
+    <tbody>
+      <tr><td><b>2003</b></td><td>Google publie le papier sur <strong>GFS</strong> (Google File System) — système de fichiers distribué.</td></tr>
+      <tr><td><b>2004</b></td><td>Cafarella &amp; Doug Cutting créent <strong>Nutch</strong> (moteur de recherche, basé sur Lucene + NDFS). Google introduit <strong>MapReduce</strong>.</td></tr>
+      <tr><td><b>2005</b></td><td>MapReduce implémenté dans Nutch.</td></tr>
+      <tr><td><b>2006</b></td><td>Projet <strong>Hadoop</strong> (successeur de Nutch). Doug Cutting rejoint <strong>Yahoo!</strong>. Cluster de 300 nœuds.</td></tr>
+      <tr><td><b>2008</b></td><td>Yahoo! : index généré par un cluster Hadoop de <strong>900 nœuds</strong>.</td></tr>
+      <tr><td><b>2009</b></td><td>1 To traité en <strong>62 s</strong> (1460 nœuds). Code source rendu public. Doug Cutting → <strong>Cloudera</strong>.</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="box def">
+    <span class="bt">Définition à mémoriser — Hadoop</span>
+    <p>Hadoop repose sur <strong>2 composants de base</strong> :</p>
+    <ul>
+      <li><strong>HDFS</strong> → le <mark>stockage</mark> distribué.</li>
+      <li><strong>MapReduce / YARN</strong> → le <mark>traitement</mark> distribué.</li>
+    </ul>
+    <p>Hadoop est écrit en <strong>Java</strong>, sous <strong>licence Apache</strong>.</p>
+  </div>
+
+  <h3 id="ch1-eco">Les composants de l'écosystème</h3>
+  <p>Au-delà des 2 cœurs (HDFS + MapReduce/YARN), d'autres outils simplifient le traitement, gèrent et coordonnent la plateforme, ou surveillent le cluster. <strong>Le prof aime demander « à quoi sert X ? »</strong> — voici la table à connaître par cœur :</p>
+
+  <div class="tw"><table>
+    <thead><tr><th>Outil</th><th>Rôle (1 phrase)</th><th>Catégorie</th></tr></thead>
+    <tbody>
+      <tr><td><b>Pig</b></td><td>Plateforme haut niveau de traitement de données, langage de script <strong>Pig Latin</strong>.</td><td>Data Access</td></tr>
+      <tr><td><b>Hive</b></td><td>Environnement haut niveau, langage proche de SQL (<strong>HiveQL</strong>).</td><td>Data Access</td></tr>
+      <tr><td><b>HBase</b></td><td>Base de données <strong>NoSQL orientée colonnes</strong>.</td><td>Data Storage</td></tr>
+      <tr><td><b>Sqoop</b></td><td>Lecture/écriture de données depuis des <strong>BD externes (RDBMS)</strong>.</td><td>Data Access</td></tr>
+      <tr><td><b>Flume</b></td><td>Collecte de <strong>logs</strong> et stockage dans HDFS.</td><td>Data Mgmt</td></tr>
+      <tr><td><b>Oozie</b></td><td>Ordonnancement (<strong>workflows</strong>) de jobs MapReduce/Pig/Hive.</td><td>Planification</td></tr>
+      <tr><td><b>Zookeeper</b></td><td>Service centralisé de <strong>configuration, nommage, synchronisation</strong>.</td><td>Coordination</td></tr>
+      <tr><td><b>Mahout</b></td><td>Bibliothèque de <strong>Machine Learning</strong> et mathématiques.</td><td>Data Access</td></tr>
+      <tr><td><b>Ambari</b></td><td>Outil de <strong>gestion et monitoring</strong> des clusters.</td><td>Mgmt/Monitoring</td></tr>
+      <tr><td><b>R Connectors</b></td><td>Accès à HDFS + exécution de requêtes MapReduce depuis <strong>R</strong>.</td><td>Data Access</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="box tip">
+    <span class="bt">Pro Tip — les 4 couches d'architecture</span>
+    <p>Si on te demande de schématiser l'écosystème, dessine 4 couches empilées de bas en haut :</p>
+    <p><strong>1. Data Storage</strong> (HDFS, HBase) → <strong>2. Data Processing</strong> (MapReduce, YARN) → <strong>3. Data Access</strong> (Hive, Pig, Mahout, Sqoop) → <strong>4. Data Management</strong> (Oozie, Flume, Zookeeper, Ambari).</p>
+  </div>
+
+  <h3 id="ch1-modes">Les 3 modes d'exécution de Hadoop</h3>
+  <div class="grid g3">
+    <div class="card"><h4>1 · Local (standalone)</h4><p>Une seule machine, <strong>tout dans la même JVM</strong>. Système de fichiers = celui de l'hôte (ext4…), <strong>pas HDFS</strong>.</p></div>
+    <div class="card"><h4>2 · Pseudo-distribué</h4><p>Une seule machine, mais <strong>chaque daemon dans sa propre JVM</strong>. Système de fichiers = <strong>HDFS</strong>.</p></div>
+    <div class="card"><h4>3 · Totalement distribué</h4><p>Le <strong>vrai mode</strong> : daemons et FS distribués sur <strong>plusieurs machines</strong>.</p></div>
+  </div>
+  <div class="box err">
+    <span class="bt">Erreur classique</span>
+    <p>Confondre mode <strong>local</strong> (FS de l'hôte, pas HDFS) et mode <strong>pseudo-distribué</strong> (HDFS mais sur une seule machine). Le piège : « le mode local utilise HDFS » → <strong>FAUX</strong>.</p>
+  </div>
+
+  <div class="box qr">
+    <span class="bt">Quick Revision — Chapitre 1</span>
+    <p>Big Data = volume trop gros pour 1 disque → <strong>calcul distribué</strong>. Hadoop = <strong>HDFS (stockage)</strong> + <strong>MapReduce/YARN (traitement)</strong>, en <strong>Java</strong>, sous <strong>Apache</strong>. GFS (2003) → MapReduce (2004) → Hadoop (2006). Écosystème : Pig/Hive (haut niveau), HBase (NoSQL colonnes), Sqoop (RDBMS), Flume (logs), Oozie (workflows), Zookeeper (coordination), Ambari (monitoring). 3 modes : local / pseudo-distribué / totalement distribué.</p>
+  </div>
+</section>
+
+<!-- ========================================================= -->
+<!-- CHAPITRE 2 — HDFS -->
+<!-- ========================================================= -->
+<section id="ch2">
+  <div class="chapter-head"><span class="chip c2">CHAPITRE 2</span></div>
+  <h2 class="sec">HDFS — Hadoop Distributed File System</h2>
+  <p class="sec-sub">Le système de stockage : blocs, réplication, NameNode/DataNode, lecture/écriture, haute disponibilité.</p>
+
+  <div class="box def">
+    <span class="bt">Définition à mémoriser — HDFS</span>
+    <p>HDFS est un <strong>système de fichiers conçu pour stocker des fichiers très volumineux</strong> dans un cluster d'ordinateurs « pas chers » (commodity hardware). Il <strong>réplique</strong> les données sur plusieurs nœuds pour éviter leur perte → <strong>fiabilité</strong> et <strong>disponibilité</strong>.</p>
+  </div>
+
+  <h4>Les 4 propriétés clés</h4>
+  <div class="grid g2">
+    <div class="card flat"><h4>📦 Décomposition en blocs</h4><p>Chaque fichier est découpé en <strong>blocs</strong> répliqués sur les nœuds.</p></div>
+    <div class="card flat"><h4>✍️ WORM</h4><p><strong>Write Once Read Many</strong> : on écrit une fois, on lit/analyse (batch) plusieurs fois.</p></div>
+    <div class="card flat"><h4>🔁 Réplication</h4><p>Facteur par défaut = <strong>3</strong>. Évite la perte si un nœud tombe.</p></div>
+    <div class="card flat"><h4>🗄️ Énorme capacité</h4><p>Des clusters stockent des <strong>Eo</strong> (exaoctets) de données.</p></div>
+  </div>
+
+  <div class="box imp">
+    <span class="bt">Très important pour l'exam — chiffres exacts</span>
+    <div class="kv">
+      <div>Taille bloc par défaut</div><div><strong>128 Mo</strong> depuis Hadoop 2.x (était 64 Mo en Hadoop 1.x). À comparer au bloc OS ≈ 4 Ko.</div>
+      <div>Pourquoi gros blocs ?</div><div>Pour <strong>minimiser le temps de recherche / localisation</strong> des blocs.</div>
+      <div>Facteur de réplication</div><div><strong>3</strong> par défaut (configurable, propriété <span class="kw">dfs.replication</span>).</div>
+      <div>VBS</div><div><strong>Variable Block Size</strong> : on peut configurer la taille du bloc à la création d'un fichier.</div>
+      <div>Un bloc « plein » ?</div><div>Un bloc plus petit que 128 Mo <strong>n'occupe pas 128 Mo sur disque</strong> (seulement sa taille réelle).</div>
+    </div>
+  </div>
+
+  <h3 id="ch2-arch">Architecture maître / esclave</h3>
+  <div class="flow">
+    <div class="node"><span class="n">MAÎTRE</span><b>NameNode</b><span>Gère l'espace de noms + métadonnées (RAM)</span></div>
+    <div class="arr">→</div>
+    <div class="node"><span class="n">ESCLAVES</span><b>DataNodes</b><span>Stockent les blocs (read/write)</span></div>
+    <div class="arr">+</div>
+    <div class="node"><span class="n">SUPPORT</span><b>Secondary NN</b><span>Fusionne FsImage + EditLog</span></div>
+  </div>
+
+  <h4>🔵 NameNode (le maître)</h4>
+  <ul>
+    <li>Gère <strong>l'arborescence</strong> du système de fichiers et les <strong>métadonnées</strong> (noms, facteurs de réplication, propriétés).</li>
+    <li>Régule l'accès aux fichiers par les clients (équilibre la charge).</li>
+    <li>Conserve les métadonnées <strong>en mémoire (RAM)</strong> pour un accès rapide → <strong>nécessite beaucoup de RAM</strong>.</li>
+    <li>Deux fichiers sur disque local :
+      <ul>
+        <li><span class="kw">FsImage</span> : image des métadonnées, <strong>chargée en mémoire au démarrage</strong>.</li>
+        <li><span class="kw">EditLog</span> : journal de <strong>chaque modification</strong> (création de fichier, changement du facteur de réplication…).</li>
+      </ul>
+    </li>
+  </ul>
+
+  <h4>🟢 DataNode (l'esclave)</h4>
+  <ul>
+    <li>Nombreux par cluster (<strong>un par nœud</strong>), gère le stockage read/write des blocs.</li>
+    <li>Envoie un <strong>heartbeat</strong> périodique au NameNode (id, espace, …). Intervalle <span class="kw">dfs.heartbeat.interval</span> = <strong>3 s</strong> par défaut.</li>
+    <li>Envoie un <strong>block report</strong> (rapport des blocs stockés). Intervalle <span class="kw">dfs.blockreport.intervalMsec</span> ≈ <strong>6h</strong> par défaut.</li>
+    <li>Si un DataNode tombe, ses blocs sont <strong>re-répliqués</strong> ailleurs. Timeout par défaut ≈ <strong>630 s</strong> (= 2×recheck.interval + 10×heartbeat.interval).</li>
+    <li>Crée / supprime / réplique les blocs <strong>sur ordre du NameNode</strong>.</li>
+  </ul>
+
+  <div class="box err">
+    <span class="bt">Erreur classique — Secondary NameNode</span>
+    <p>Le <strong>Secondary NameNode N'EST PAS un backup du NameNode</strong> et <strong>ne le remplace pas</strong> ! Son seul rôle : <strong>fusionner périodiquement FsImage + EditLog</strong> pour éviter que l'EditLog devienne trop volumineux. Le NameNode reste un <strong>SPOF (Single Point Of Failure)</strong>.</p>
+  </div>
+
+  <div class="box concept">
+    <span class="bt">Concept expliqué — SPOF &amp; Haute Disponibilité (HA)</span>
+    <p>Le NameNode est un <strong>point de défaillance unique (SPOF)</strong> : s'il meurt, on perd les métadonnées (en RAM) et on ne peut plus localiser les blocs → tout Hadoop est <strong>hors service</strong>.</p>
+    <p><strong>Hadoop 2</strong> introduit la <strong>Haute Disponibilité (HA)</strong> : une paire de NameNodes <strong>Actif / Passif (Standby)</strong>. En cas de panne de l'actif, le passif devient actif <strong>à chaud</strong>, sans interruption.</p>
+  </div>
+
+  <h4 id="ch2-fed">Mécanique de la HA (à connaître pour un schéma)</h4>
+  <ol>
+    <li>Les 2 NameNodes communiquent avec un <strong>quorum de JournalNodes</strong> (généralement 3).</li>
+    <li>L'actif envoie ses <strong>edits</strong> aux JournalNodes.</li>
+    <li>Le passif <strong>récupère les edits</strong> et les applique à sa copie FsImage (synchronisation).</li>
+    <li>Les DataNodes envoient leurs block reports <strong>aux deux</strong> NameNodes.</li>
+    <li><strong>ZooKeeper</strong> coordonne le <strong>basculement (failover)</strong> : détecte la panne (session interrompue) et organise l'<strong>élection</strong> du nouvel actif.</li>
+  </ol>
+
+  <div class="box tip">
+    <span class="bt">Pro Tip — Safe Mode</span>
+    <p>Au démarrage à froid, un NameNode reste en <strong>Safe Mode</strong> tant qu'il n'a pas (1) chargé FsImage en mémoire, (2) relu l'EditLog, (3) reçu assez de block reports (par défaut <strong>95 % des DN</strong>, propriété <span class="kw">dfs.namenode.safemode.threshold-pct</span>). En atelier, on en sort avec <code>hdfs dfsadmin -safemode leave</code>.</p>
+  </div>
+
+  <h4>Fédération HDFS (Hadoop 2)</h4>
+  <p>Au lieu d'<strong>un seul</strong> NameNode (Hadoop 1), la fédération utilise <strong>plusieurs NameNodes</strong>, chacun gérant un <strong>namespace</strong> et son <strong>Blockpool</strong> (ex. <code>/finance</code>, <code>/agriculture</code>, <code>/automobile</code>).</p>
+  <div class="grid g2">
+    <div class="card"><h4>Avantage 1 — Scalabilité</h4><p>Ajouter des NameNodes augmente le <strong>débit</strong> des opérations de lecture/écriture.</p></div>
+    <div class="card"><h4>Avantage 2 — Isolation</h4><p>On isole des catégories d'applications/utilisateurs dans des namespaces différents (les tests ne ralentissent plus la prod).</p></div>
+  </div>
+  <p class="mini-note">Chaque DataNode s'enregistre auprès de <strong>tous</strong> les NameNodes. La perte d'un NameNode n'arrête pas tout le cluster (les Blockpools sont indépendants).</p>
+
+  <h3 id="ch2-rw">Lecture &amp; Écriture d'un fichier HDFS</h3>
+
+  <details open>
+    <summary>📖 Lecture d'un fichier (read) — étapes <span class="q-badge">À CONNAÎTRE</span></summary>
+    <div class="det-body">
+      <ol>
+        <li>Le client appelle <span class="kw">open()</span> sur l'objet <strong>DistributedFileSystem</strong>.</li>
+        <li>Connexion au <strong>NameNode</strong> via <strong>RPC</strong> → récupère les <strong>métadonnées</strong> (nombre de blocs, ids, tailles, emplacements, réplication).</li>
+        <li>Le client appelle <span class="kw">read()</span> → un objet <strong>FSDataInputStream</strong> se connecte au DataNode contenant le bloc.</li>
+        <li>Lecture du bloc en <strong>flux</strong> (appels répétés de <code>read()</code>). À la fin du bloc, fermeture de la connexion.</li>
+        <li><strong>Optimisation proximité</strong> : on lit d'abord le bloc le plus proche → même DataNode, puis même rack, puis autre rack.</li>
+        <li>Appel de <span class="kw">close()</span> à la fin. Le client <strong>combine les blocs</strong> pour former le fichier.</li>
+      </ol>
+    </div>
+  </details>
+
+  <details>
+    <summary>✍️ Écriture d'un fichier (write) — étapes <span class="q-badge">PIPELINE</span></summary>
+    <div class="det-body">
+      <ol>
+        <li>Le client appelle <span class="kw">create()</span> sur DistributedFileSystem.</li>
+        <li>RPC vers le NameNode → vérifie l'absence de doublon + les droits → crée une entrée dans FsImage (en mémoire). Sinon <strong>IOException</strong>.</li>
+        <li>Retour d'un <strong>FSDataOutputStream</strong> ; le client écrit via <code>write()</code> (en boucle).</li>
+        <li>En interne, <strong>DFSOutputStream</strong> découpe en <strong>paquets (64 Ko)</strong> placés dans la <strong>DataQueue</strong>.</li>
+        <li>Le <strong>DataStreamer</strong> consomme la DataQueue, demande au NameNode l'<strong>allocation de blocs</strong> (ids, emplacements, réplication).</li>
+        <li>Création d'un <strong>pipeline</strong> de DataNodes (3 si réplication = 3).</li>
+        <li>DataStreamer envoie les paquets au <strong>1er DataNode</strong>.</li>
+        <li>Chaque DataNode stocke le paquet et le <strong>transmet au suivant</strong> du pipeline.</li>
+        <li>Une 2ᵉ file, l'<strong>Ack Queue</strong>, garde les paquets en attente d'accusé de réception.</li>
+        <li>Quand l'<strong>ack</strong> est reçu de <strong>tous</strong> les DN du pipeline, le paquet est retiré de l'Ack Queue.</li>
+        <li><code>close()</code> → envoi des paquets restants + attente des acks.</li>
+        <li>Le NameNode est contacté → écriture <strong>terminée</strong>.</li>
+      </ol>
+    </div>
+  </details>
+
+  <div class="box hot">
+    <span class="bt">Question probable — placement des répliques (rack awareness)</span>
+    <p>Pour réplication = 3 : <strong>1 copie sur un 1er rack</strong>, et les <strong>2ᵉ et 3ᵉ copies ensemble sur un autre rack</strong>. Un bloc dont les 3 répliques sont sur le même rack est <strong>« mis-replicated »</strong> (mal répliqué) → doit être réparti sur ≥ 2 racks.</p>
+  </div>
+
+  <h4>États des blocs (vocabulaire fsck)</h4>
+  <div class="tw"><table>
+    <thead><tr><th>État</th><th>Signification</th></tr></thead>
+    <tbody>
+      <tr><td><b>Over-replicated</b></td><td>Plus de répliques que le facteur → HDFS supprime l'excès automatiquement.</td></tr>
+      <tr><td><b>Under-replicated</b></td><td>Moins de répliques → HDFS recrée des répliques jusqu'à la cible.</td></tr>
+      <tr><td><b>Mis-replicated</b></td><td>Ne respecte pas la politique de placement (ex. 3 répliques sur 1 seul rack).</td></tr>
+      <tr><td><b>Corrupt</b></td><td>Toutes les répliques sont corrompues.</td></tr>
+      <tr><td><b>Missing replicas</b></td><td>Aucune réplique nulle part dans le cluster.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 id="ch2-cmd">Commandes HDFS essentielles</h3>
+  <div class="code">
+    <div class="code-h"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="fn">commandes HDFS</span></div>
+<pre><span class="cm"># Deux syntaxes équivalentes</span>
+hadoop fs -commande        <span class="cm"># ou</span>
+hdfs dfs -commande
+
+<span class="cm"># Lister / créer</span>
+hdfs dfs -ls /                              <span class="cm"># racine HDFS</span>
+hdfs dfs -mkdir /user/tp
+hdfs dfs -copyFromLocal file.txt /user/tp   <span class="cm"># local -&gt; HDFS (= -put)</span>
+hdfs dfs -put dossier/ /user/tp/
+hdfs dfs -copyToLocal /user/tp/f.txt ./      <span class="cm"># HDFS -&gt; local (= -get)</span>
+hdfs dfs -tail /user/tp/f.txt                <span class="cm"># 1 Ko de fin</span>
+hdfs dfs -df -h                              <span class="cm"># espace du cluster</span>
+
+<span class="cm"># Bloc différent du défaut (32 Mo ici)</span>
+hdfs dfs -D dfs.blocksize=33554432 -put f.txt /user/tp/f.txt
+
+<span class="cm"># Récupérer une config</span>
+hdfs getconf -confKey dfs.blocksize
+hdfs getconf -confKey dfs.replication
+hdfs getconf -confKey dfs.namenode.name.dir   <span class="cm"># emplacement FsImage</span>
+
+<span class="cm"># Rapport blocs (fsck)</span>
+hdfs fsck / -blocks -locations
+hdfs fsck /user/tp/f.csv -files -blocks -locations
+
+<span class="cm"># Modifier le facteur de réplication (NE PAS lancer en TP : long !)</span>
+hadoop fs -setrep -w 2 /user/tp/purchases.txt
+
+<span class="cm"># Sortir du Safe Mode</span>
+hdfs dfsadmin -safemode leave
+hdfs dfsadmin -report          <span class="cm"># état du cluster / datanodes</span></pre>
+  </div>
+  <div class="box err">
+    <span class="bt">Piège — réplication sur pseudo-cluster</span>
+    <p>Sur un <strong>pseudo-cluster (1 nœud)</strong>, le facteur de réplication <strong>ne peut pas dépasser 1</strong>. La 2ᵉ colonne du <code>-ls</code> affiche justement le facteur de réplication.</p>
+  </div>
+
+  <!-- ===== ATELIER 1 ===== -->
+  <h2 class="sec" id="atl1" style="margin-top:46px"><span class="chip atl">ATELIER 1</span> &nbsp;Cluster Hadoop <strong>Mono-nœud</strong></h2>
+  <p class="sec-sub">Objectif : démarrer un cluster Hadoop à 1 nœud (Docker) et manipuler HDFS.</p>
+
+  <h4>Mise en place avec Docker</h4>
+  <div class="code">
+    <div class="code-h"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="fn">Atelier 1 — Docker</span></div>
+<pre><span class="cm"># Télécharger l'image et lister</span>
+docker pull elfaddouli/emi-cloudera-quickstart:latest
+docker images
+
+<span class="cm"># Créer + démarrer le conteneur (mapping de ports + démarrage des services)</span>
+docker run --name big-data-node -it --hostname=quickstart.cloudera \
+  -p 8888:8888 -p 7180:7180 -p 50070:50070 -p 8080:8080 \
+  elfaddouli/emi-cloudera-quickstart /usr/bin/docker-quickstart
+<span class="cm"># -&gt; prompt : [cloudera@quickstart ~]$</span>
+
+<span class="cm"># Ressources des TP (Docker) :</span>
+<span class="cm"># /home/cloudera/bigdata_labs</span></pre>
+  </div>
+
+  <div class="box imp">
+    <span class="bt">À connaître — les 5 services Hadoop</span>
+    <p>La commande <code>sudo jps</code> liste les processus Java. Les <strong>5 services à vérifier</strong> :</p>
+    <p><strong>NameNode</strong>, <strong>DataNode</strong>, <strong>SecondaryNameNode</strong>, <strong>ResourceManager</strong>, <strong>NodeManager</strong>. Si l'un est arrêté → il faut le démarrer.</p>
+  </div>
+
+  <div class="code">
+    <div class="code-h"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="fn">démarrer / arrêter les services</span></div>
+<pre><span class="cm"># Cloudera Quickstart</span>
+service hadoop-hdfs-namenode start
+service hadoop-hdfs-datanode start
+service hadoop-hdfs-secondarynamenode start
+service hadoop-yarn-resourcemanager start
+service hadoop-yarn-nodemanager start
+
+<span class="cm"># Autre image Hadoop : scripts globaux</span>
+$HADOOP_HOME/sbin/start-all.sh     <span class="cm"># tous</span>
+$HADOOP_HOME/sbin/start-dfs.sh     <span class="cm"># HDFS seulement</span>
+$HADOOP_HOME/sbin/start-yarn.sh    <span class="cm"># YARN seulement</span>
+
+<span class="cm"># Un seul daemon à la fois</span>
+hdfs --daemon start namenode
+hdfs --daemon start datanode
+yarn --daemon start resourcemanager
+yarn --daemon start nodemanager</pre>
+  </div>
+
+  <details>
+    <summary>🔎 Manipulations clés de l'Atelier 1 (résumé exam)</summary>
+    <div class="det-body">
+      <ul>
+        <li>Créer <code>/user/tp</code>, y copier <code>FL_insurance.csv</code>, lister (la 2ᵉ colonne = réplication).</li>
+        <li><strong>Test du SPOF</strong> : on <strong>arrête le NameNode</strong> → une commande HDFS (<code>-ls</code>) <strong>échoue</strong> (plus de métadonnées) → on le redémarre.</li>
+        <li>Récupérer taille de bloc / réplication via <code>hdfs getconf -confKey ...</code>.</li>
+        <li>Rapport <code>hdfs fsck / -blocks -locations</code> → identifier nb de blocs, nb DataNodes, facteur de réplication.</li>
+        <li>Accès web NameNode : <code>http://localhost:50070</code> (Docker) ou <code>http://IP_VM:50070</code> (VM) → onglet <strong>Utilities → Browse the file system</strong>.</li>
+      </ul>
+      <p class="mini-note">Question 7 du TP : « après l'arrêt du NameNode, que remarque-t-on ? » → la commande HDFS ne répond plus / lève une erreur de connexion, car le NameNode est le <strong>seul</strong> dépositaire des métadonnées.</p>
+    </div>
+  </details>
+
+  <!-- ===== ATELIER 2 ===== -->
+  <h2 class="sec" id="atl2" style="margin-top:46px"><span class="chip atl">ATELIER 2</span> &nbsp;Cluster Hadoop <strong>Multi-nœuds</strong> (3 conteneurs)</h2>
+  <p class="sec-sub">Objectif : 1 master (NameNode) + 2 slaves (DataNode), interconnectés par un réseau Docker.</p>
+
+  <div class="code">
+    <div class="code-h"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="fn">Atelier 2 — création du cluster</span></div>
+<pre><span class="cm"># 1. Image + réseau bridge</span>
+docker pull liliasfaxi/hadoop-cluster
+docker network create --driver=bridge hadoopnet
+
+<span class="cm"># 2. Trois conteneurs sur le même réseau</span>
+docker run -itd --name=hadoop-master --net=hadoopnet --hostname hadoop-master \
+  -p 8088 -p 9870:9870 -p 7007:7007 -p 16010:16010 liliasfaxi/hadoop-cluster
+docker run -itd --name=hadoop-slave1 --net=hadoopnet --hostname hadoop-slave1 \
+  -p 8040:8042 liliasfaxi/hadoop-cluster
+docker run -itd --name=hadoop-slave2 --net=hadoopnet --hostname hadoop-slave2 \
+  -p 8041:8042 liliasfaxi/hadoop-cluster</pre>
+  </div>
+
+  <h4>Configuration du master (NameNode)</h4>
+  <div class="code">
+    <div class="code-h"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="fn">master</span></div>
+<pre>docker exec -it hadoop-master bash
+hostname -i                 <span class="cm"># ex : 172.18.0.2</span>
+
+<span class="cm"># core-site.xml : fs.default.name -&gt; IP du master</span>
+&lt;value&gt;hdfs://172.18.0.2:9001&lt;/value&gt;
+<span class="cm"># hdfs-site.xml : dfs.replication = 2</span>
+&lt;value&gt;2&lt;/value&gt;
+
+hdfs namenode -format        <span class="cm"># formater le NameNode</span>
+hdfs --daemon start namenode
+sudo jps                     <span class="cm"># =&gt; NameNode</span>
+hdfs dfsadmin -report        <span class="cm"># à ce stade : Live datanodes (0)</span></pre>
+  </div>
+
+  <div class="box concept">
+    <span class="bt">Concept clé de l'atelier — pourquoi « Live datanodes (0) » ?</span>
+    <p>Juste après le démarrage du master, <strong>aucun DataNode n'est encore démarré ni enregistré</strong> → toutes les métriques de <code>dfsadmin -report</code> sont à <strong>0</strong>. Après configuration et démarrage des slaves, on passe à <strong>Live datanodes (1)</strong> puis <strong>(2)</strong>.</p>
+  </div>
+
+  <h4>Configuration des slaves (DataNode)</h4>
+  <div class="code">
+    <div class="code-h"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="fn">slave1 (idem slave2)</span></div>
+<pre>docker exec -it hadoop-slave1 bash
+hostname -i                 <span class="cm"># ex : 172.18.0.3</span>
+
+<span class="cm"># core-site.xml : pointer vers l'IP du MASTER</span>
+&lt;value&gt;hdfs://172.18.0.2:9001&lt;/value&gt;
+<span class="cm"># hdfs-site.xml : dfs.replication = 2</span>
+
+hdfs --daemon start datanode
+sudo jps                    <span class="cm"># =&gt; DataNode</span>
+
+<span class="cm"># Vérifier depuis le MASTER :</span>
+hdfs dfsadmin -report       <span class="cm"># =&gt; Live datanodes (1) puis (2)</span></pre>
+  </div>
+
+  <h4>Test du stockage distribué</h4>
+  <div class="code">
+    <div class="code-h"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="fn">test</span></div>
+<pre>hdfs dfs -mkdir /dossier1
+hdfs dfs -mkdir /dossier1/sous-dossier1
+echo "Je suis un fichier HDFS" &gt; test1.txt
+hdfs dfs -put test1.txt /dossier1/sous-dossier1
+hdfs dfs -ls /dossier1/sous-dossier1
+hdfs fsck / -blocks -locations    <span class="cm"># 2ᵉ colonne = réplication (2)</span>
+
+<span class="cm"># Web UI : http://localhost:9870/  -&gt; Utilities -&gt; test1.txt</span>
+<span class="cm"># Petit fichier = 1 seul bloc, dispo en 2 copies (slave1 + slave2)</span></pre>
+  </div>
+
+  <div class="box qr">
+    <span class="bt">Quick Revision — HDFS (Ch.2 + Ateliers 1-2)</span>
+    <p>Bloc = <strong>128 Mo</strong>, réplication = <strong>3</strong>. <strong>NameNode</strong> = métadonnées (RAM) + FsImage/EditLog ; <strong>DataNode</strong> = blocs + heartbeat (3s) ; <strong>Secondary NN</strong> = fusion FsImage+EditLog (≠ backup). <strong>SPOF</strong> → résolu par <strong>HA</strong> (Actif/Standby + JournalNodes + ZooKeeper). <strong>Fédération</strong> = plusieurs NameNodes/namespaces. Lecture = open→NameNode(meta)→read DataNodes→close. Écriture = create→pipeline de DataNodes→DataQueue/AckQueue. Atelier : master=NameNode, slaves=DataNode, <code>dfsadmin -report</code> montre les Live datanodes.</p>
+  </div>
+</section>
+
+<!-- ========================================================= -->
+<!-- CHAPITRE 3 — MAPREDUCE / YARN -->
+<!-- ========================================================= -->
+<section id="ch3">
+  <div class="chapter-head"><span class="chip c3">CHAPITRE 3</span></div>
+  <h2 class="sec">MapReduce &amp; YARN</h2>
+  <p class="sec-sub">Le moteur de traitement distribué : principe, phases, classes, exécution d'un job, et l'évolution vers YARN.</p>
+
+  <div class="box concept">
+    <span class="bt">Concept fondamental — Data Locality</span>
+    <p>Les données ne se déplacent <strong>pas</strong> vers le programme. C'est le <strong>programme (job, quelques Ko)</strong> qui est envoyé <strong>vers les nœuds qui contiennent les données</strong> (principe de <strong>data locality</strong>). Cela minimise le trafic réseau. <mark>Le cluster sert à la fois au stockage ET au traitement.</mark></p>
+  </div>
+
+  <div class="box def">
+    <span class="bt">Définition — MapReduce comme framework</span>
+    <p>MapReduce <strong>simplifie</strong> le développement : le développeur ne gère <strong>ni la parallélisation ni la distribution</strong>, seulement l'<strong>algorithmique</strong>. Un programme MapReduce contient 2 fonctions : <strong>Map()</strong> et <strong>Reduce()</strong>.</p>
+  </div>
+
+  <h3 id="ch3-phases">Les phases : Map → Shuffle → Reduce (+ Combine)</h3>
+  <div class="flow">
+    <div class="node"><span class="n">1 · MAP</span><b>Mapper</b><span>1 par split → produit des &lt;clé, valeur&gt;</span></div>
+    <div class="arr">→</div>
+    <div class="node"><span class="n">2 · SHUFFLE</span><b>tri + regroupement</b><span>même clé → même Reducer (hash)</span></div>
+    <div class="arr">→</div>
+    <div class="node"><span class="n">3 · REDUCE</span><b>Reducer</b><span>agrège &lt;clé, [valeurs]&gt; → HDFS</span></div>
+  </div>
+
+  <h4>Phase Map</h4>
+  <ul>
+    <li>Les fichiers sont divisés en <strong>Input Splits</strong> (division <strong>logique</strong>) — à distinguer des <strong>blocs</strong> (division <strong>physique</strong>).</li>
+    <li><strong>Nombre de Mappers = nombre de Splits</strong>. Chaque ligne devient un tuple <code>&lt;clé, valeur&gt;</code>.</li>
+    <li>Les résultats Map sont stockés dans le <strong>système de fichiers local</strong> du nœud (pas dans HDFS) — sauf si pas de phase Reduce.</li>
+  </ul>
+
+  <h4>Phase Shuffle (préprogrammée, pas codée par le dev)</h4>
+  <ol>
+    <li>Chaque Mapper <strong>trie</strong> son résultat localement par clé.</li>
+    <li>Le <strong>Partitioner</strong> envoie chaque clé au bon Reducer via <strong>hash(clé) mod NR</strong> (NR = nb de Reducers).</li>
+    <li>Les paires de même clé sont <strong>fusionnées</strong> : <code>&lt;noir,1&gt;,&lt;noir,3&gt;… → &lt;noir,[1,3,2,3]&gt;</code>.</li>
+    <li>Le Reducer s'exécute sur les paires fusionnées.</li>
+  </ol>
+
+  <h4>Phase Reduce</h4>
+  <ul>
+    <li>Traite des paires <code>&lt;clé, [tableau de valeurs]&gt;</code>, applique la fonction Reduce, écrit <strong>dans HDFS</strong> (répliqué).</li>
+    <li>Ne démarre qu'<strong>à la fin de TOUS les Mappers</strong>.</li>
+    <li><strong>1 fichier de sortie HDFS par Reducer</strong> (part-r-00000, part-r-00001…).</li>
+  </ul>
+
+  <div class="box hot">
+    <span class="bt">Question probable — le Combiner</span>
+    <p>Le <strong>Combiner</strong> (optionnel) est un « mini-Reduce » exécuté <strong>localement sur le nœud du Mapper</strong>, <strong>avant le Shuffle</strong>. But : <strong>réduire le trafic réseau</strong>. Il est <strong>généralement identique au Reducer</strong>. Ex : <code>&lt;Tiger,[1,1]&gt; → &lt;Tiger,2&gt;</code> avant l'envoi.</p>
+  </div>
+
+  <h3 id="ch3-classes">Classes &amp; Splits (souvent demandé)</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Classe</th><th>Rôle</th></tr></thead>
+    <tbody>
+      <tr><td><b>InputFormat</b> <span class="mini-note">(abstraite)</span></td><td>Définit comment <strong>diviser</strong> un fichier en splits. <code>getSplits()</code> retourne une liste d'<strong>InputSplit</strong>. Taille = <code>max(min.split.size, min(max.split.size, dfs.block.size))</code>.</td></tr>
+      <tr><td><b>InputSplit</b></td><td>Représentation <strong>logique</strong> d'un split <code>&lt;chemin, offset, longueur, emplacements&gt;</code>.</td></tr>
+      <tr><td><b>RecordReader</b> <span class="mini-note">(abstraite)</span></td><td>Convertit un InputSplit en paires <strong>clé-valeur</strong>.</td></tr>
+      <tr><td><b>LineRecordReader</b></td><td>Concrète : convertit <strong>une ligne</strong> en clé-valeur.</td></tr>
+      <tr><td><b>TextInputFormat</b></td><td>Concrète (par défaut) : utilise LineRecordReader. <strong>clé = offset</strong> (décalage depuis le début), <strong>valeur = contenu de la ligne</strong>.</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="box err">
+    <span class="bt">Erreur classique — Split ≠ Bloc</span>
+    <p><strong>Split = logique</strong> (vu par MapReduce), <strong>Bloc = physique</strong> (stockage HDFS). Un split <strong>peut chevaucher plusieurs blocs</strong> : si le dernier enregistrement déborde sur un autre bloc, HDFS envoie la partie manquante via le réseau (géré par le RecordReader).</p>
+  </div>
+
+  <h3 id="ch3-exec">Architecture MRv1 &amp; étapes d'exécution d'un job</h3>
+  <div class="grid g2">
+    <div class="card"><h4>JobTracker (maître unique)</h4><p>Reçoit les jobs, communique avec le NameNode pour la localité, distribue les tâches Map/Reduce, surveille, relance en cas d'échec. Ordonnancement par défaut = <strong>FIFO</strong>.</p><p class="mini-note">⚠️ Il fait <strong>2 choses à la fois</strong> : gestion des ressources <strong>+</strong> ordonnancement/surveillance.</p></div>
+    <div class="card"><h4>TaskTracker (esclaves)</h4><p>Exécute les tâches Map/Reduce dans des <strong>slots</strong> (Map et Reduce séparés). Envoie un <strong>heartbeat</strong> au JobTracker. Perdu après <strong>10 min</strong> sans heartbeat.</p></div>
+  </div>
+
+  <details>
+    <summary>⚙️ Les 9 étapes d'exécution d'un job (MRv1) <span class="q-badge">SCHÉMA TYPE</span></summary>
+    <div class="det-body">
+      <ol>
+        <li>Le programme demande au <strong>JobClient</strong> d'exécuter le job (objet <code>Job</code>).</li>
+        <li>JobClient demande un <strong>ID unique</strong> au JobTracker + crée un dossier HDFS temporaire (ex. <code>job_202604192319_0001</code>).</li>
+        <li>JobClient calcule les <strong>splits</strong> + copie les ressources (jar, config XML) dans HDFS. Le jar est copié avec <strong>réplication haute (10)</strong>.</li>
+        <li>JobClient demande au JobTracker de <strong>démarrer</strong> le job.</li>
+        <li>JobTracker <strong>initialise</strong> (objet JobInProgress + monitoring).</li>
+        <li>Récupère les splits → nombre de tâches Map ; nb de Reduce (<code>mapreduce.job.reduces</code>, défaut = <strong>1</strong>). Privilégie la <strong>localité des données</strong>.</li>
+        <li>Les TaskTrackers envoient des <strong>heartbeats</strong> → reçoivent des tâches.</li>
+        <li>Les TaskTrackers <strong>récupèrent le code</strong> depuis HDFS.</li>
+        <li>Le TaskTracker lance une <strong>JVM enfant (Child)</strong> qui exécute la tâche. <strong>Pour la sécurité</strong> : si le code utilisateur plante, il ne fait pas tomber le TaskTracker. Résultat Map → RAM/disque (pas HDFS).</li>
+      </ol>
+    </div>
+  </details>
+
+  <h4>Tolérance aux pannes</h4>
+  <ul>
+    <li><strong>Échec d'une tâche</strong> : le TaskTracker informe le JobTracker → la tâche est relancée sur un autre TaskTracker.</li>
+    <li><strong>Échec d'un TaskTracker</strong> (pas de heartbeat 10 min) : ses tâches Map sont <strong>toutes</strong> réattribuées ; pour Reduce, seules celles <strong>en cours</strong> sont ré-exécutées.</li>
+    <li>Le moyen principal de tolérance = <strong>redémarrer les tâches échouées</strong>.</li>
+  </ul>
+
+  <h3 id="ch3-yarn">YARN (Yet Another Resource Negotiator)</h3>
+  <div class="box imp">
+    <span class="bt">Très important — POURQUOI YARN ?</span>
+    <p>YARN <strong>scinde les 2 responsabilités du JobTracker</strong> en démons séparés. Limites de MRv1 corrigées :</p>
+    <ul>
+      <li><strong>Évolutivité</strong> : MRv1 plafonne à ~4000 nœuds / 40 000 tâches → YARN monte à <strong>10 000 nœuds / 100 000 tâches</strong>.</li>
+      <li><strong>Utilisation des ressources</strong> : slots Map/Reduce <strong>séparés</strong> (gaspillage) → YARN utilise des <strong>conteneurs</strong> génériques.</li>
+      <li><strong>Multi-tenant</strong> : MRv1 ne supporte <strong>que</strong> MapReduce → YARN supporte tout type de traitement.</li>
+    </ul>
+  </div>
+
+  <div class="tw"><table>
+    <thead><tr><th>Hadoop v1 (MRv1)</th><th>Hadoop v2 (YARN)</th><th>Rôle</th></tr></thead>
+    <tbody>
+      <tr><td>JobTracker</td><td><b>ResourceManager + ApplicationMaster</b></td><td>RM = gestion globale des ressources ; AM = coordination d'<strong>une</strong> application.</td></tr>
+      <tr><td>TaskTracker</td><td><b>NodeManager</b></td><td>Gère les ressources locales, démarre/surveille les conteneurs.</td></tr>
+      <tr><td>Slot</td><td><b>Container</b></td><td>Unité de ressources (RAM + cœurs CPU) générique.</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="grid g3">
+    <div class="card"><h4>ResourceManager (RM)</h4><p>Démon <strong>maître unique</strong>. Partage les ressources du cluster entre applications concurrentes.</p></div>
+    <div class="card"><h4>ApplicationMaster (AM)</h4><p>Démarré <strong>par application</strong>. Coordonne toutes les tâches de cette appli ; demande des conteneurs au RM.</p></div>
+    <div class="card"><h4>NodeManager (NM)</h4><p>Sur chaque nœud. Démarre les <strong>conteneurs</strong> à la demande de l'AM, les surveille (RAM/CPU), reporte au RM.</p></div>
+  </div>
+  <p class="mini-note">Hadoop 1 = usage unique (batch). Hadoop 2 / YARN = plateforme multi-usages (batch, interactif, streaming, en ligne).</p>
+
+  <!-- ===== ATELIER 3 ===== -->
+  <h2 class="sec" id="atl3" style="margin-top:46px"><span class="chip atl">ATELIER 3</span> &nbsp;Jobs MapReduce en <strong>Java</strong></h2>
+  <p class="sec-sub">WordCount + variantes (WordTotal, Vol, VolMaxDistance, VolPaire, VolDepartArrivee). <strong>C'est ici qu'on prépare le code MapReduce de l'exam.</strong></p>
+
+  <h4>Compilation &amp; exécution (commandes Docker à connaître)</h4>
+  <div class="code">
+    <div class="code-h"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="fn">compile + run</span></div>
+<pre><span class="cm"># 1. Compiler vers le dossier build/</span>
+rm -rf build &amp;&amp; mkdir build
+javac -cp /usr/lib/hadoop/*:/usr/lib/hadoop-mapreduce/* WordCount.java -d build -Xlint
+
+<span class="cm"># 2. Générer le JAR</span>
+jar -cvf wordcount.jar -C build/ .
+
+<span class="cm"># 3. Charger les données dans HDFS</span>
+hdfs dfs -mkdir -p /user/cloudera/wordcount/input
+hdfs dfs -put maman.txt /user/cloudera/wordcount/input
+
+<span class="cm"># 4. Exécuter (classe principale = org.myorg.WordCount)</span>
+hadoop jar wordcount.jar org.myorg.WordCount \
+  /user/cloudera/wordcount/input /user/cloudera/wordcount/output
+
+<span class="cm"># 5. Lire le résultat (sorties des Reducers)</span>
+hdfs dfs -cat /user/cloudera/wordcount/output/*
+
+<span class="cm"># Avant de relancer : supprimer l'ancien dossier de sortie !</span>
+hdfs dfs -rm -r -f /user/cloudera/wordcount/output</pre>
+  </div>
+  <div class="box err">
+    <span class="bt">Piège ultra-fréquent</span>
+    <p>Si le dossier de <strong>sortie existe déjà</strong>, le job <strong>échoue</strong> (<code>FileAlreadyExistsException</code>). Toujours faire <code>hdfs dfs -rm -r -f .../output</code> avant de relancer. Les <code>args[0]</code> et <code>args[1]</code> sont <strong>input</strong> et <strong>output</strong>.</p>
+  </div>
+
+  <h3>📘 WordCount.java — décortiqué ligne par ligne</h3>
+  <p>Le squelette de <strong>tous</strong> les jobs. Comprends-le et tu peux écrire n'importe quel job en exam.</p>
+
+  <h4>Partie 1 — Structure de la classe (Tool / run / main)</h4>
+  <div class="lbl">
+    <div class="lbl-row"><div class="lbl-code">public class WordCount extends Configured implements Tool</div><div class="lbl-exp">La classe hérite de <b>Configured</b> et implémente <b>Tool</b> → permet à Hadoop de la lancer via <b>ToolRunner</b> avec une configuration.</div></div>
+    <div class="lbl-row"><div class="lbl-code">public static void main(String[] args) {
+  int res = ToolRunner.run(new WordCount(), args);
+  System.exit(res);
+}</div><div class="lbl-exp"><b>main</b> appelle <b>ToolRunner.run</b> qui crée une instance et exécute <code>run()</code> en lui passant les arguments de la ligne de commande.</div></div>
+    <div class="lbl-row"><div class="lbl-code">public int run(String[] args) throws Exception {
+  Job job = Job.getInstance(getConf(), this.getClass().toString());
+  job.setJarByClass(this.getClass());</div><div class="lbl-exp">Crée un objet <b>Job</b> (configurer, soumettre, contrôler). <code>setJarByClass</code> indique à Hadoop quel <b>jar</b> contient le code.</div></div>
+    <div class="lbl-row"><div class="lbl-code">  FileInputFormat.addInputPath(job, new Path(args[0]));
+  FileOutputFormat.setOutputPath(job, new Path(args[1]));</div><div class="lbl-exp">Chemins <b>entrée</b> (args[0]) et <b>sortie</b> (args[1]) dans HDFS. On peut avoir plusieurs inputs.</div></div>
+    <div class="lbl-row"><div class="lbl-code">  job.setMapperClass(Map.class);
+  job.setReducerClass(Reduce.class);</div><div class="lbl-exp">Désigne les classes internes <b>Map</b> et <b>Reduce</b>.</div></div>
+    <div class="lbl-row"><div class="lbl-code">  job.setOutputKeyClass(Text.class);
+  job.setOutputValueClass(IntWritable.class);</div><div class="lbl-exp">Types de sortie : clé = <b>Text</b> (le mot), valeur = <b>IntWritable</b> (le compte).</div></div>
+    <div class="lbl-row"><div class="lbl-code">  return job.waitForCompletion(true) ? 0 : 1;
+}</div><div class="lbl-exp">Lance le job et attend la fin. <code>true</code> = affiche la progression. Renvoie <b>0 = succès</b>, sinon échec.</div></div>
+  </div>
+
+  <h4>Partie 2 — Le Mapper</h4>
+  <div class="lbl">
+    <div class="lbl-row"><div class="lbl-code">public static class Map
+  extends Mapper&lt;LongWritable, Text, Text, IntWritable&gt;</div><div class="lbl-exp"><b>Génériques = &lt;CléIn, ValIn, CléOut, ValOut&gt;</b>. Entrée : <b>LongWritable</b> (offset de la ligne), <b>Text</b> (la ligne). Sortie : <b>Text, IntWritable</b>.</div></div>
+    <div class="lbl-row"><div class="lbl-code">private final static IntWritable one = new IntWritable(1);
+private static final Pattern WORD_BOUNDARY =
+   Pattern.compile("\\s*\\b\\s*");</div><div class="lbl-exp"><code>one</code> = la valeur 1 (réutilisée). <code>WORD_BOUNDARY</code> = regex qui découpe la ligne sur les <b>frontières de mots</b> (espaces, tabs, ponctuation).</div></div>
+    <div class="lbl-row"><div class="lbl-code">public void map(LongWritable offset, Text lineText, Context context){
+  String line = lineText.toString();
+  for (String word : WORD_BOUNDARY.split(line)) {
+    if (word.isEmpty()) continue;
+    context.write(new Text(word), one);
+  }
+}</div><div class="lbl-exp">Pour <b>chaque mot</b> de la ligne, on émet <code>&lt;mot, 1&gt;</code>. <code>context.write</code> = production d'un tuple. Les mots vides sont ignorés.</div></div>
+  </div>
+
+  <h4>Partie 3 — Le Reducer</h4>
+  <div class="lbl">
+    <div class="lbl-row"><div class="lbl-code">public static class Reduce
+  extends Reducer&lt;Text, IntWritable, Text, IntWritable&gt;</div><div class="lbl-exp">Reçoit <b>&lt;mot, [1,1,1,…]&gt;</b> après le Shuffle.</div></div>
+    <div class="lbl-row"><div class="lbl-code">public void reduce(Text word, Iterable&lt;IntWritable&gt; counts, Context context){
+  int sum = 0;
+  for (IntWritable count : counts) sum += count.get();
+  context.write(word, new IntWritable(sum));
+}</div><div class="lbl-exp">On <b>somme</b> tous les 1 → nombre d'occurrences du mot. On émet <code>&lt;mot, somme&gt;</code> dans HDFS.</div></div>
+  </div>
+
+  <div class="box def">
+    <span class="bt">Squelette générique à mémoriser (transposable à TOUT job)</span>
+    <div class="code" style="margin:8px 0 0">
+<pre><span class="kw2">public static class</span> Map <span class="kw2">extends</span> Mapper&lt;<span class="ty">LongWritable</span>,<span class="ty">Text</span>,<span class="ty">Text</span>,<span class="ty">IntWritable</span>&gt;{
+  <span class="kw2">public void</span> <span class="fn2">map</span>(<span class="ty">LongWritable</span> key,<span class="ty">Text</span> value,Context ctx){
+    <span class="ty">String</span>[] champs = value.toString().split(<span class="st">";"</span>);
+    ctx.write(<span class="kw2">new</span> <span class="ty">Text</span>(champs[i]), <span class="kw2">new</span> <span class="ty">IntWritable</span>(1));
+  }
+}
+<span class="kw2">public static class</span> Reduce <span class="kw2">extends</span> Reducer&lt;<span class="ty">Text</span>,<span class="ty">IntWritable</span>,<span class="ty">Text</span>,<span class="ty">IntWritable</span>&gt;{
+  <span class="kw2">public void</span> <span class="fn2">reduce</span>(<span class="ty">Text</span> key,Iterable&lt;<span class="ty">IntWritable</span>&gt; vals,Context ctx){
+    <span class="kw2">int</span> sum=<span class="nm">0</span>; <span class="kw2">for</span>(<span class="ty">IntWritable</span> v:vals) sum+=v.get();
+    ctx.write(key,<span class="kw2">new</span> <span class="ty">IntWritable</span>(sum));
+  }
+}</pre>
+    </div>
+  </div>
+
+  <h3>🔧 Les variantes (ce qui change = la logique métier dans le Mapper)</h3>
+
+  <details open>
+    <summary>WordTotal.java — nombre TOTAL de mots <span class="q-badge">Q3 atelier</span></summary>
+    <div class="det-body">
+      <p><strong>Astuce :</strong> on émet une <strong>clé fixe unique</strong> pour que <strong>tout arrive à UN SEUL Reducer</strong> → résultat = un seul couple <code>&lt;Nombre_mots, 366&gt;</code>.</p>
+      <div class="lbl">
+        <div class="lbl-row"><div class="lbl-code">private final static Text KEY = new Text("Nombre_mots");
+// dans map() :
+for (String word : WORD_BOUNDARY.split(line)) {
+  if (word.isEmpty()) continue;
+  context.write(KEY, one);   // TOUJOURS la même clé
+}</div><div class="lbl-exp">Au lieu d'émettre <code>&lt;mot,1&gt;</code>, on émet <code>&lt;"Nombre_mots", 1&gt;</code>. Comme la clé est identique partout, le Shuffle envoie <b>tout</b> au même Reducer.</div></div>
+        <div class="lbl-row"><div class="lbl-code">// Reduce : identique à WordCount (somme)</div><div class="lbl-exp">Le Reducer additionne tous les 1 → <b>total des mots</b>.</div></div>
+      </div>
+    </div>
+  </details>
+
+  <details>
+    <summary>Vol.java — nb de vols en partance de chaque aéroport <span class="q-badge">Q5 atelier</span></summary>
+    <div class="det-body">
+      <p>Format <code>vol.csv</code> : <code>annee;mois;jour;num_vol;depart;arrivee;distance</code> → <strong>depart = word[4]</strong>.</p>
+      <div class="lbl">
+        <div class="lbl-row"><div class="lbl-code">String[] word = line.split(";");
+if (word.length >= 5) {
+  context.write(new Text(word[4].trim()), one);
+}</div><div class="lbl-exp">Clé = <b>aéroport de départ</b> (word[4]), valeur = 1. Le Reducer somme → nb de vols par aéroport de départ. <code>trim()</code> nettoie les espaces ; le test <code>length</code> évite les lignes malformées.</div></div>
+        <div class="lbl-row"><div class="lbl-code">// Reduce : somme (identique WordCount)</div><div class="lbl-exp">Sortie : <code>IND&nbsp;&nbsp;136</code>, <code>IAD&nbsp;&nbsp;...</code></div></div>
+      </div>
+      <p class="mini-note">Variante Q5 « à destination » : il suffit de prendre <strong>word[5]</strong> (arrivee) au lieu de word[4].</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>VolMaxDistance.java — distance MAXIMALE <span class="q-badge">Q6 atelier</span></summary>
+    <div class="det-body">
+      <p>Idée : <strong>clé fixe</strong> (comme WordTotal) + le <strong>Reducer calcule un MAX</strong> au lieu d'une somme.</p>
+      <div class="lbl">
+        <div class="lbl-row"><div class="lbl-code">private final static Text KEY = new Text("Distance_Max");
+// map :
+if (word.length >= 7) {
+  try {
+    int distance = Integer.parseInt(word[6].trim());
+    context.write(KEY, new IntWritable(distance));
+  } catch (NumberFormatException e) { /* ignorer */ }
+}</div><div class="lbl-exp">distance = <b>word[6]</b>. On la convertit en <code>int</code> (try/catch pour ignorer les lignes non numériques) et on émet <code>&lt;"Distance_Max", distance&gt;</code>.</div></div>
+        <div class="lbl-row"><div class="lbl-code">// reduce : MAX au lieu de SUM
+int max = Integer.MIN_VALUE;
+for (IntWritable val : values)
+  if (val.get() > max) max = val.get();
+context.write(key, new IntWritable(max));</div><div class="lbl-exp"><b>Le seul vrai changement de logique</b> : on garde le <b>maximum</b> des valeurs au lieu de leur somme.</div></div>
+      </div>
+      <div class="box tip"><span class="bt">Pro Tip</span><p>Pour un <strong>MIN</strong> : remplace par <code>Integer.MAX_VALUE</code> et <code>if (val.get() &lt; min)</code>. Pour une <strong>moyenne</strong> : accumule <code>sum</code> et <code>count</code> puis <code>sum/count</code>.</p></div>
+    </div>
+  </details>
+
+  <details>
+    <summary>VolPaire.java — nb de vols par paire d'aéroports (sans distinction départ/arrivée) <span class="q-badge">Q7 atelier</span></summary>
+    <div class="det-body">
+      <p>Idée clé : <strong>normaliser la paire</strong> par tri alphabétique pour que <code>IND-BWI</code> et <code>BWI-IND</code> comptent ensemble.</p>
+      <div class="lbl">
+        <div class="lbl-row"><div class="lbl-code">String dep = word[4].trim();
+String arr = word[5].trim();
+String paire;
+if (dep.compareTo(arr) <= 0) paire = dep + "-" + arr;
+else                         paire = arr + "-" + dep;
+context.write(new Text(paire), one);</div><div class="lbl-exp"><b>compareTo</b> trie les deux codes : on construit toujours la paire dans l'ordre alphabétique → <code>IND-BWI</code> = <code>BWI-IND</code>. Sinon ils seraient comptés séparément.</div></div>
+        <div class="lbl-row"><div class="lbl-code">// reduce : somme</div><div class="lbl-exp">Sortie : <code>BWI-IND&nbsp;&nbsp;24</code></div></div>
+      </div>
+      <div class="box err"><span class="bt">Erreur classique</span><p>Émettre directement <code>dep+"-"+arr</code> <strong>sans tri</strong> → <code>A-B</code> et <code>B-A</code> seraient des clés <strong>différentes</strong> et comptés à part. La normalisation est <strong>obligatoire</strong>.</p></div>
+    </div>
+  </details>
+
+  <details>
+    <summary>VolDepartArrivee.java — nb de vols en départ ET en arrivée par aéroport <span class="q-badge">Q8 atelier</span></summary>
+    <div class="det-body">
+      <p>Idée : <strong>un seul Mapper émet 2 paires</strong> par ligne (un pour le départ, un pour l'arrivée), avec un suffixe dans la clé.</p>
+      <div class="lbl">
+        <div class="lbl-row"><div class="lbl-code">String dep = word[4].trim();
+String arr = word[5].trim();
+context.write(new Text(dep + " Depart"),  one);
+context.write(new Text(arr + " Arrivee"), one);</div><div class="lbl-exp">On émet <b>deux</b> tuples : <code>&lt;"IND Depart",1&gt;</code> et <code>&lt;"BWI Arrivee",1&gt;</code>. La clé encode le sens.</div></div>
+        <div class="lbl-row"><div class="lbl-code">// reduce : somme</div><div class="lbl-exp">Sortie : <code>IND Depart&nbsp;&nbsp;136</code> / <code>IND Arrivee&nbsp;&nbsp;8</code></div></div>
+      </div>
+      <div class="box concept"><span class="bt">Concept transférable</span><p>Un Mapper peut émettre <strong>plusieurs tuples par ligne</strong> (<code>context.write</code> appelé plusieurs fois). C'est la technique pour produire plusieurs « dimensions » d'agrégation en un seul job.</p></div>
+    </div>
+  </details>
+
+  <div class="box hot">
+    <span class="bt">Question d'exam probable — « écrivez un job qui… »</span>
+    <p>Le prof réutilise <strong>toujours</strong> vol.csv. Méthode gagnante en 3 réflexes :</p>
+    <ol>
+      <li><strong>Quelle est la clé ?</strong> (ce sur quoi on regroupe : aéroport, paire, année…)</li>
+      <li><strong>Quelle valeur émet le Mapper ?</strong> (1 pour compter, distance pour agréger…)</li>
+      <li><strong>Que fait le Reducer ?</strong> (SUM / MAX / MIN / COUNT / AVG)</li>
+    </ol>
+    <p>Rappel index : <code>word[0]=annee, [1]=mois, [2]=jour, [3]=num_vol, [4]=depart, [5]=arrivee, [6]=distance</code>.</p>
+  </div>
+
+  <!-- ===== ATELIER 4 ===== -->
+  <h2 class="sec" id="atl4" style="margin-top:46px"><span class="chip atl">ATELIER 4</span> &nbsp;Configurer <strong>YARN</strong> sur le cluster 3 nœuds</h2>
+  <p class="sec-sub">Master = ResourceManager, slaves = NodeManager.</p>
+
+  <div class="code">
+    <div class="code-h"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="fn">Atelier 4 — config YARN</span></div>
+<pre><span class="cm"># 1. Dans les 3 conteneurs : workers</span>
+<span class="cm"># /usr/local/hadoop/etc/hadoop/workers</span>
+hadoop-slave1
+hadoop-slave2
+
+<span class="cm"># yarn-site.xml : le ResourceManager = le master</span>
+&lt;property&gt;
+  &lt;name&gt;yarn.resourcemanager.hostname&lt;/name&gt;
+  &lt;value&gt;hadoop-master&lt;/value&gt;
+&lt;/property&gt;
+
+<span class="cm"># 2. Dans les slaves : si disque &gt; 90% le NM est "unhealthy"</span>
+<span class="cm"># -&gt; relever le seuil dans yarn-site.xml</span>
+&lt;property&gt;
+  &lt;name&gt;yarn.nodemanager.disk-health-checker.max-disk-utilization-per-disk-percentage&lt;/name&gt;
+  &lt;value&gt;98.5&lt;/value&gt;
+&lt;/property&gt;
+
+<span class="cm"># 3. Master : démarrer le RM</span>
+yarn --daemon start resourcemanager
+jps
+
+<span class="cm"># 4. Slaves : démarrer les NM</span>
+yarn --daemon start nodemanager
+jps
+
+<span class="cm"># 5. Vérifier la connexion</span>
+yarn node --list      <span class="cm"># doit lister les 2 NodeManager</span></pre>
+  </div>
+
+  <div class="box err">
+    <span class="bt">Piège de l'atelier — NodeManager « unhealthy »</span>
+    <p>Si le disque local d'un slave dépasse <strong>90 %</strong>, le ResourceManager marque le NodeManager comme <strong>unhealthy</strong> et ne lui envoie <strong>aucune tâche</strong> (aucun conteneur). Solution : monter le seuil (ex. 98.5 %). Un NM unhealthy <strong>n'apparaît pas</strong> dans <code>yarn node --list</code>.</p>
+  </div>
+
+  <div class="box qr">
+    <span class="bt">Quick Revision — MapReduce/YARN</span>
+    <p><strong>Data locality</strong> : le code va aux données. Phases : <strong>Map</strong> (1/split, &lt;k,v&gt;) → <strong>Shuffle</strong> (tri + hash%NR) → <strong>Reduce</strong> (agrégation → HDFS). <strong>Combiner</strong> = mini-reduce local (↓ réseau). Split = logique, Bloc = physique. MRv1 : JobTracker (maître) + TaskTrackers (slots). YARN : <strong>RM</strong> (ressources) + <strong>AM</strong> (1 par appli) + <strong>NM</strong> (conteneurs). Code = Mapper&lt;LongWritable,Text,…&gt; + Reducer ; <code>context.write</code>. Pour vol.csv : depart=word[4], arrivee=word[5], distance=word[6].</p>
+  </div>
+</section>
+
+<!-- ========================================================= -->
+<!-- CHAPITRE 4 — PIG -->
+<!-- ========================================================= -->
+<section id="ch4">
+  <div class="chapter-head"><span class="chip c4">CHAPITRE 4</span></div>
+  <h2 class="sec">Apache Pig &amp; Pig Latin</h2>
+  <p class="sec-sub">L'abstraction haut niveau au-dessus de MapReduce. <strong>Le chapitre où il faut écrire du code en exam.</strong></p>
+
+  <div class="box def">
+    <span class="bt">Définition — Pig</span>
+    <p>Créé par <strong>Yahoo</strong>. Pig est une <strong>couche d'abstraction au-dessus de Hadoop</strong>. Il comprend 2 parties :</p>
+    <ul>
+      <li><strong>Pig Latin</strong> : langage de script pour exprimer des <strong>flux de données</strong> (suite d'opérations / transformations).</li>
+      <li><strong>Environnement d'exécution</strong> : traduit le script en une <strong>série de jobs MapReduce</strong>. Modes : <strong>local</strong> (1 JVM, prototypage) ou <strong>mapreduce</strong> (cluster, par défaut).</li>
+    </ul>
+    <p class="mini-note">Extensible par <strong>UDF</strong> (Java, Python via Jython, JavaScript, Ruby, Groovy).</p>
+  </div>
+
+  <h4>Architecture de Pig (souvent demandée)</h4>
+  <div class="flow">
+    <div class="node"><span class="n">1</span><b>Parser</b><span>vérifie syntaxe → DAG (graphe acyclique dirigé)</span></div>
+    <div class="arr">→</div>
+    <div class="node"><span class="n">2</span><b>Optimizer</b><span>optimisations logiques (désactivable)</span></div>
+    <div class="arr">→</div>
+    <div class="node"><span class="n">3</span><b>Compiler</b><span>→ série de jobs MapReduce</span></div>
+    <div class="arr">→</div>
+    <div class="node"><span class="n">4</span><b>Execution Engine</b><span>soumet au cluster Hadoop</span></div>
+  </div>
+  <p class="mini-note"><strong>Grunt Shell</strong> = shell interactif Pig. <strong>Pig Server</strong> = exécution de scripts groupés.</p>
+
+  <h3 id="ch4-model">Modèle de données Pig (DÉFINITIONS CRITIQUES)</h3>
+  <div class="box imp">
+    <span class="bt">Très important — à mémoriser par cœur</span>
+    <div class="kv">
+      <div>Atom</div><div>Donnée <strong>élémentaire</strong> (entier, texte…). = un champ (field).</div>
+      <div>Tuple</div><div>Comme une <strong>ligne</strong> de table. Entre <strong>( )</strong>. Ex : <code>(Rabat, 2008, 3, 60)</code></div>
+      <div>Bag</div><div>Ensemble <strong>non ordonné de tuples</strong> (schéma flexible). Entre <strong>{ }</strong>. = une table. Ex : <code>{(Rabat,2008,3),(Rabat,2008,2)}</code></div>
+      <div>Map</div><div>Série de paires <strong>clé#valeur</strong>. Entre <strong>[ ]</strong>, séparées par <strong>#</strong>. Clé unique de type chararray. Ex : <code>[nom#Ali, age#10]</code></div>
+    </div>
+    <p style="margin-top:10px">Tuple complexe : <code>( 3 , [nom#Faridi, age#23] , { (math,12.5),(info,15) } )</code></p>
+  </div>
+
+  <h4>Types de données</h4>
+  <div class="pills">
+    <span class="pill"><b>simples</b> int · long · float · double · chararray · bytearray · boolean</span>
+    <span class="pill"><b>complexes</b> tuple · bag · map</span>
+  </div>
+  <p class="mini-note">Type par défaut si non précisé = <strong>bytearray</strong>.</p>
+
+  <h4>Structure d'un script Pig (3 étapes)</h4>
+  <div class="flow">
+    <div class="node"><span class="n">1</span><b>LOAD</b><span>charger + donner un schéma</span></div>
+    <div class="arr">→</div>
+    <div class="node"><span class="n">2</span><b>TRANSFORM</b><span>FILTER, GROUP, JOIN, FOREACH…</span></div>
+    <div class="arr">→</div>
+    <div class="node"><span class="n">3</span><b>DUMP / STORE</b><span>afficher / sauvegarder</span></div>
+  </div>
+
+  <h3 id="ch4-ops">Les opérateurs essentiels (avec syntaxe exacte)</h3>
+
+  <h4>LOAD / STORE / DUMP / DESCRIBE</h4>
+  <div class="code">
+    <div class="code-h"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="fn">chargement &amp; sortie</span></div>
+<pre><span class="cm">-- LOAD : séparateur explicite recommandé. PigStorage défaut = \t</span>
+R = LOAD <span class="st">'temp.csv'</span> USING PigStorage(<span class="st">';'</span>)
+    AS (year:chararray, temp:int, region:int);
+
+<span class="cm">-- Accès aux champs : R.year ou R.$0 ; R.region ou R.$2</span>
+<span class="cm">-- Schéma avec tuples imbriqués :</span>
+R = LOAD <span class="st">'Notes.csv'</span> USING PigStorage(<span class="st">'|'</span>)
+    AS (infos:tuple(nom,prenom), notes:tuple(n1:float,n2:float,n3:float));
+<span class="cm">-- accès : R.infos.prenom , R.notes.n1</span>
+
+DESCRIBE R;        <span class="cm">-- affiche le schéma</span>
+DUMP R;            <span class="cm">-- affiche les tuples</span>
+STORE R INTO <span class="st">'sortie/'</span> USING PigStorage(<span class="st">','</span>);
+STORE R INTO <span class="st">'sortie/'</span> USING JsonStorage();
+e = SAMPLE R 0.01; <span class="cm">-- 1% aléatoire</span>
+L = LIMIT R 5;     <span class="cm">-- 5 premiers</span></pre>
+  </div>
+
+  <h4>FILTER &amp; ORDER</h4>
+  <div class="code">
+    <div class="code-h"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="fn">filter / order</span></div>
+<pre>F = FILTER R BY temp &gt; 15;
+F = FILTER R BY temp &gt; 15 AND region IN (1, 3, 5);
+F = FILTER R BY year MATCHES <span class="st">'2015'</span>;     <span class="cm">-- regex exacte</span>
+F = FILTER R BY year MATCHES <span class="st">'.*5'</span>;       <span class="cm">-- finit par 5</span>
+F = FILTER M BY nom MATCHES <span class="st">'.*(Amr|Ait).*'</span>;
+
+O = ORDER R BY temp ASC;
+O = ORDER R BY year DESC, temp ASC;</pre>
+  </div>
+
+  <h4>GROUP (le plus piégeux)</h4>
+  <div class="box concept">
+    <span class="bt">Concept expliqué — ce que produit GROUP</span>
+    <p><code>G = GROUP R BY region;</code> produit un bag où chaque tuple a <strong>2 champs</strong> :</p>
+    <ul>
+      <li><strong>group</strong> : la valeur du champ de groupement (champ simple).</li>
+      <li><strong>R</strong> : un <strong>bag</strong> (portant le nom de la relation source) contenant tous les tuples ayant cette valeur.</li>
+    </ul>
+    <p>Schéma : <code>G: {group:int, R:{(year:chararray,temp:int,region:int)}}</code></p>
+  </div>
+  <div class="code">
+    <div class="code-h"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="fn">group</span></div>
+<pre>G  = GROUP R BY region;              <span class="cm">-- group:int</span>
+G1 = GROUP R BY (year, region);     <span class="cm">-- group:(chararray,int)</span>
+G  = GROUP R ALL;                   <span class="cm">-- 1 seul groupe, group='all'</span>
+<span class="cm">-- GROUP ALL sert à agréger TOUTE la relation (total, max global…)</span></pre>
+  </div>
+
+  <h4>FOREACH … GENERATE (le couteau suisse)</h4>
+  <div class="code">
+    <div class="code-h"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="fn">foreach</span></div>
+<pre><span class="cm">-- Température MAX par année (régions 1,3,4)</span>
+FR   = FILTER R BY temp != 999 AND region IN (1,3,4);
+GR   = GROUP FR BY year;
+MaxT = FOREACH GR GENERATE group AS year, MAX(FR.temp) AS temp_max;
+
+<span class="cm">-- Extraire / réorganiser des champs</span>
+R1 = FOREACH R GENERATE year, region;
+R2 = DISTINCT R1;                          <span class="cm">-- sans doublons</span>
+R1 = FOREACH R GENERATE year, (temp,region) AS details;  <span class="cm">-- tuple</span>
+
+<span class="cm">-- Calcul + moyenne par (année, région)</span>
+GR = GROUP FR BY (year, region);
+M  = FOREACH GR GENERATE group AS year_region, AVG(FR.temp) AS moyenne;
+
+<span class="cm">-- FOREACH imbriqué (nested) : régions distinctes par année</span>
+F = FOREACH G {
+  LC1 = FOREACH R GENERATE region;
+  LC2 = DISTINCT LC1;
+  GENERATE group, LC2;
+};</pre>
+  </div>
+
+  <h4>JOIN &amp; CROSS</h4>
+  <div class="code">
+    <div class="code-h"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="fn">join / cross</span></div>
+<pre><span class="cm">-- Jointure interne (inner)</span>
+R3 = JOIN R1 BY region, R2 BY region;
+<span class="cm">-- accès aux champs après jointure : R1::year, R2::longitude</span>
+R4 = FOREACH R3 GENERATE R1::year, R1::temp, R2::longitude;
+
+<span class="cm">-- Jointures externes</span>
+R3 = JOIN R1 BY region LEFT,  R2 BY region;
+R3 = JOIN R1 BY region RIGHT, R2 BY region;
+R3 = JOIN R1 BY region FULL,  R2 BY region;
+
+<span class="cm">-- Auto-jointure (self-join) : 2 alias distincts obligatoires</span>
+E   = JOIN R1 BY id, R2 BY mgr;
+Res = FOREACH E GENERATE R1::name, R2::name;  <span class="cm">-- manager, subordonné</span>
+
+<span class="cm">-- Produit cartésien</span>
+R3 = CROSS R1, R2;</pre>
+  </div>
+
+  <h3 id="ch4-flat">FLATTEN, opérateurs &amp; fonctions</h3>
+  <div class="box concept">
+    <span class="bt">Concept — FLATTEN (très demandé)</span>
+    <p><strong>FLATTEN « met à plat »</strong> un champ complexe :</p>
+    <ul>
+      <li><strong>tuple</strong> → remplace le tuple par ses champs : <code>R:{a, t:(b,c)}</code> → <code>{a, b, c}</code>.</li>
+      <li><strong>map</strong> → chaque paire clé#valeur devient un tuple (clé, valeur).</li>
+      <li><strong>bag</strong> → crée de <strong>nouveaux tuples</strong> (provoque un <strong>produit croisé</strong> avec les autres champs).</li>
+    </ul>
+  </div>
+  <div class="code">
+    <div class="code-h"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="fn">flatten + opérateurs</span></div>
+<pre><span class="cm">-- tuple</span>
+F = FOREACH R GENERATE a, FLATTEN(t) AS (b,c);
+
+<span class="cm">-- Opérateur ternaire</span>
+t = FOREACH R GENERATE year, temp,
+    (temp&gt;20 ? <span class="st">'CHAUD'</span> : <span class="st">'BEAU TEMPS'</span>) AS climat;
+
+<span class="cm">-- CASE (sélection multiple)</span>
+T = FOREACH R GENERATE year, temp,
+    (CASE WHEN temp&gt;20 THEN <span class="st">'CHAUD'</span>
+          WHEN temp&gt;10 THEN <span class="st">'BEAU TEMPS'</span>
+          ELSE <span class="st">'FROID'</span> END) AS climat;
+
+<span class="cm">-- Cast</span>
+T = FOREACH R GENERATE (int) year, temp;</pre>
+  </div>
+
+  <div class="grid g3">
+    <div class="card flat"><h4>Chaînes</h4><p class="mini-note" style="margin:0">CONCAT, UPPER, LOWER, REPLACE, SUBSTRING, SIZE, INDEXOF, STRSPLIT, <strong>TOKENIZE</strong></p></div>
+    <div class="card flat"><h4>Math</h4><p class="mini-note" style="margin:0">ABS, SQRT, <strong>AVG, COUNT, MAX, MIN, SUM</strong></p></div>
+    <div class="card flat"><h4>Types complexes</h4><p class="mini-note" style="margin:0">SIZE, TOBAG, TOMAP, TOTUPLE, <strong>TOP(n,m,bag)</strong></p></div>
+  </div>
+  <div class="box tip">
+    <span class="bt">Pro Tip — TOP &amp; TOKENIZE</span>
+    <p><code>TOP(n, m, bag)</code> = les <strong>n premiers</strong> tuples du bag triés selon le champ de <strong>rang m</strong> (0-indexé). Utile pour « le client avec l'écart max ».<br>
+    <code>TOKENIZE(L)</code> découpe une chaîne en mots → un bag de tuples : <code>{(mot1),(mot2),…}</code>.</p>
+  </div>
+
+  <h4>Exécution &amp; paramètres</h4>
+  <div class="code">
+    <div class="code-h"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="fn">lancer un script paramétré</span></div>
+<pre>pig -x local          <span class="cm"># shell Grunt en mode local</span>
+pig temp.pig          <span class="cm"># script depuis le shell Linux</span>
+grunt&gt; exec temp.pig  <span class="cm"># exec : bags NON accessibles ensuite</span>
+grunt&gt; run  temp.pig  <span class="cm"># run  : bags accessibles dans Grunt</span>
+
+<span class="cm"># Passage de paramètres $var</span>
+grunt&gt; exec -param annee=2011 temp_moy.pig
+grunt&gt; run  -param annee=2011 -param categorie=3 temp_cat.pig</pre>
+  </div>
+
+  <!-- ===== ATELIER 5 ===== -->
+  <h2 class="sec" id="atl5" style="margin-top:46px"><span class="chip atl">ATELIER 5</span> &nbsp;Scripts Pig sur <strong>vol.csv</strong></h2>
+  <p class="sec-sub">Format : <code>annee;mois;jour;num_vol;depart;arrivee;distance</code>. Corrections complètes.</p>
+
+  <div class="box def">
+    <span class="bt">LOAD de référence (à recopier en début de chaque réponse)</span>
+    <div class="code" style="margin:8px 0 0">
+<pre>R = LOAD <span class="st">'vol.csv'</span> USING PigStorage(<span class="st">';'</span>)
+    AS (annee:int, mois:int, jour:int, num_vol:chararray,
+        depart:chararray, arrivee:chararray, distance:int);</pre>
+    </div>
+  </div>
+
+  <details open>
+    <summary><span class="num-badge">1</span>Nb de vols en partance d'un aéroport donné (+ fichier en paramètre)</summary>
+    <div class="det-body">
+      <div class="code"><pre>R = LOAD <span class="st">'$fichier'</span> USING PigStorage(<span class="st">';'</span>)
+    AS (annee:int,mois:int,jour:int,num_vol:chararray,
+        depart:chararray,arrivee:chararray,distance:int);
+F = FILTER R BY depart == <span class="st">'$aeroport'</span>;
+G = GROUP F ALL;
+N = FOREACH G GENERATE COUNT(F) AS nb;
+DUMP N;</pre></div>
+      <p class="mini-note">Lancement : <code>pig -param aeroport=IND -param fichier=vol.csv q1.pig</code></p>
+    </div>
+  </details>
+
+  <details>
+    <summary><span class="num-badge">2</span>Nb de vols en partance de <strong>chaque</strong> aéroport</summary>
+    <div class="det-body">
+      <div class="code"><pre>G = GROUP R BY depart;
+N = FOREACH G GENERATE group AS aeroport, COUNT(R) AS nb;
+DUMP N;</pre></div>
+      <p class="mini-note">C'est l'équivalent Pig du job <code>Vol.java</code> de l'Atelier 3.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary><span class="num-badge">3</span>Distance <strong>totale</strong> parcourue par tous les vols</summary>
+    <div class="det-body">
+      <div class="code"><pre>G = GROUP R ALL;
+T = FOREACH G GENERATE SUM(R.distance) AS distance_totale;
+DUMP T;</pre></div>
+      <p class="mini-note"><code>GROUP ALL</code> regroupe TOUTE la relation en un seul tuple → permet l'agrégation globale.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary><span class="num-badge">4</span>Nb de vols en partance d'un aéroport <strong>ET</strong> pour une année (paramètres)</summary>
+    <div class="det-body">
+      <div class="code"><pre>R = LOAD <span class="st">'$fichier'</span> USING PigStorage(<span class="st">';'</span>)
+    AS (annee:int,mois:int,jour:int,num_vol:chararray,
+        depart:chararray,arrivee:chararray,distance:int);
+F = FILTER R BY depart == <span class="st">'$aeroport'</span> AND annee == $annee;
+G = GROUP F ALL;
+N = FOREACH G GENERATE COUNT(F) AS nb;
+DUMP N;</pre></div>
+      <p class="mini-note"><code>pig -param aeroport=IND -param annee=2008 -param fichier=vol.csv q4.pig</code></p>
+    </div>
+  </details>
+
+  <details>
+    <summary><span class="num-badge">5</span>Nb de vols à <strong>destination</strong> de chaque aéroport</summary>
+    <div class="det-body">
+      <div class="code"><pre>G = GROUP R BY arrivee;
+N = FOREACH G GENERATE group AS aeroport, COUNT(R) AS nb;
+DUMP N;</pre></div>
+      <p class="mini-note">Identique à Q2 mais on groupe par <strong>arrivee</strong> au lieu de <strong>depart</strong>.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary><span class="num-badge">6</span>Distance <strong>maximale</strong> parcourue</summary>
+    <div class="det-body">
+      <div class="code"><pre>G = GROUP R ALL;
+M = FOREACH G GENERATE MAX(R.distance) AS distance_max;
+DUMP M;</pre></div>
+      <p class="mini-note">Équivalent Pig de <code>VolMaxDistance.java</code>. <strong>1 ligne change</strong> vs Q3 : MAX au lieu de SUM.</p>
+    </div>
+  </details>
+
+  <!-- ===== EXERCICES BANK ===== -->
+  <h2 class="sec" id="ex-pig" style="margin-top:46px"><span class="chip c4">EXERCICES PIG</span> &nbsp;bank.csv <span class="mini-note" style="font-weight:400">(le plus récent — 18/05/2026 — très probable à l'exam)</span></h2>
+  <p class="sec-sub">Format : <code>banque;client;versé;retiré;année</code> — ex : <code>ma123;1293;100530;89000;2019</code>.</p>
+
+  <div class="box def">
+    <span class="bt">LOAD de référence</span>
+    <div class="code" style="margin:8px 0 0">
+<pre>R = LOAD <span class="st">'bank.csv'</span> USING PigStorage(<span class="st">';'</span>)
+    AS (banque:chararray, client:int,
+        verse:double, retire:double, annee:int);</pre>
+    </div>
+  </div>
+
+  <details open>
+    <summary><span class="num-badge">1</span>Id des clients débiteurs <strong>au moins une fois</strong> (versé &lt; retiré), ordre croissant</summary>
+    <div class="det-body">
+      <div class="code"><pre>D = FILTER R BY verse &lt; retire;
+C = FOREACH D GENERATE client;
+U = DISTINCT C;                <span class="cm">-- éviter les doublons</span>
+O = ORDER U BY client ASC;
+DUMP O;</pre></div>
+    </div>
+  </details>
+
+  <details>
+    <summary><span class="num-badge">2</span>Nb de clients <strong>par banque</strong></summary>
+    <div class="det-body">
+      <div class="code"><pre><span class="cm">-- DISTINCT (banque,client) : un client peut apparaître plusieurs années</span>
+BC  = FOREACH R GENERATE banque, client;
+DBC = DISTINCT BC;
+G   = GROUP DBC BY banque;
+N   = FOREACH G GENERATE group AS banque, COUNT(DBC) AS nb_clients;
+DUMP N;</pre></div>
+      <div class="box err"><span class="bt">Piège du prof</span><p>Sans le <code>DISTINCT (banque,client)</code>, un client avec 3 années serait <strong>compté 3 fois</strong>. C'est <strong>LE</strong> piège de cet exercice.</p></div>
+    </div>
+  </details>
+
+  <details>
+    <summary><span class="num-badge">3</span>Nb de clients <strong>débiteurs</strong> par banque</summary>
+    <div class="det-body">
+      <div class="code"><pre>D   = FILTER R BY verse &lt; retire;
+BC  = FOREACH D GENERATE banque, client;
+DBC = DISTINCT BC;
+G   = GROUP DBC BY banque;
+N   = FOREACH G GENERATE group AS banque, COUNT(DBC) AS nb;
+DUMP N;</pre></div>
+    </div>
+  </details>
+
+  <details>
+    <summary><span class="num-badge">4</span>Clients débiteurs <strong>sur l'ensemble</strong> de leurs opérations (Σversé &lt; Σretiré)</summary>
+    <div class="det-body">
+      <div class="code"><pre>G = GROUP R BY client;
+A = FOREACH G GENERATE group AS client,
+       SUM(R.verse) AS tot_verse,
+       SUM(R.retire) AS tot_retire;
+D = FILTER A BY tot_verse &lt; tot_retire;
+RES = FOREACH D GENERATE client;
+DUMP RES;</pre></div>
+      <div class="box concept"><span class="bt">Différence avec Q1</span><p>Q1 = débiteur <strong>au moins une fois</strong> (sur une ligne). Q4 = débiteur <strong>au global</strong> (somme de toutes les lignes). Il faut <strong>GROUP + SUM</strong> avant de filtrer.</p></div>
+    </div>
+  </details>
+
+  <details>
+    <summary><span class="num-badge">5</span>Banques ayant <strong>au moins un</strong> client débiteur global</summary>
+    <div class="det-body">
+      <div class="code"><pre>G = GROUP R BY (banque, client);
+A = FOREACH G GENERATE group.banque AS banque,
+       group.client AS client,
+       SUM(R.verse) AS tv, SUM(R.retire) AS tr;
+D = FILTER A BY tv &lt; tr;
+B = FOREACH D GENERATE banque;
+RES = DISTINCT B;
+DUMP RES;</pre></div>
+    </div>
+  </details>
+
+  <details>
+    <summary><span class="num-badge">6</span>Tuples (id banque, <strong>liste</strong> des id clients en bag)</summary>
+    <div class="det-body">
+      <div class="code"><pre>BC  = FOREACH R GENERATE banque, client;
+DBC = DISTINCT BC;
+G   = GROUP DBC BY banque;
+RES = FOREACH G GENERATE group AS banque, DBC.client AS clients;
+DUMP RES;</pre></div>
+      <p class="mini-note">Résultat : <code>(ma123, {(1293),(1450),...})</code>. Le 2ᵉ champ est un <strong>bag</strong>.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary><span class="num-badge">7</span>Par banque : le client avec l'<strong>écart max</strong> |Σversé − Σretiré| <span class="q-badge">DIFFICILE</span></summary>
+    <div class="det-body">
+      <div class="code"><pre><span class="cm">-- 1) somme par (banque, client) + écart absolu</span>
+G = GROUP R BY (banque, client);
+A = FOREACH G GENERATE group.banque AS banque,
+       group.client AS client,
+       ABS(SUM(R.verse) - SUM(R.retire)) AS ecart;
+
+<span class="cm">-- 2) par banque, prendre le tuple d'écart max via TOP</span>
+GB  = GROUP A BY banque;
+<span class="cm">-- TOP(1, 2, A) : top 1 trié sur le champ de rang 2 = ecart (banque=0,client=1,ecart=2)</span>
+RES = FOREACH GB GENERATE FLATTEN(TOP(1, 2, A)) AS (banque, client, ecart_max);
+RES = FOREACH RES GENERATE banque, client, ecart_max;
+DUMP RES;</pre></div>
+      <div class="box tip"><span class="bt">Pro Tip</span><p><code>TOP(n,m,bag)</code> et <code>ABS()</code> sont les 2 fonctions clés ici. Le champ de rang <strong>m est 0-indexé</strong> sur le schéma du bag.</p></div>
+    </div>
+  </details>
+
+  <details>
+    <summary><span class="num-badge">8</span>Clients ayant retiré, en <strong>1 année</strong>, &gt; 150 % de la moyenne de leurs retraits des <strong>autres</strong> années <span class="q-badge">DIFFICILE</span></summary>
+    <div class="det-body">
+      <div class="code"><pre><span class="cm">-- 1) retrait total par (client, année)</span>
+GA = GROUP R BY (client, annee);
+PY = FOREACH GA GENERATE group.client AS client,
+        group.annee AS annee, SUM(R.retire) AS retrait;
+
+<span class="cm">-- 2) self-join (2 alias) pour comparer chaque année aux autres</span>
+PY2 = FOREACH PY GENERATE client AS client2, annee AS annee2, retrait AS retrait2;
+J   = JOIN PY BY client, PY2 BY client2;
+JF  = FILTER J BY annee != annee2;   <span class="cm">-- exclut l'année elle-même</span>
+
+<span class="cm">-- 3) moyenne des AUTRES années + condition 150%</span>
+G2 = GROUP JF BY (client, annee, retrait);
+M  = FOREACH G2 GENERATE group.client AS client,
+        group.annee AS annee, group.retrait AS retrait,
+        AVG(JF.retrait2) AS moy_autres;
+RES = FILTER M BY retrait &gt; 1.5 * moy_autres;
+RES = FOREACH RES GENERATE client, annee, retrait;
+DUMP RES;</pre></div>
+      <div class="box concept"><span class="bt">Pourquoi « ≥ 2 ans » est automatique</span><p>Le <code>FILTER annee != annee2</code> ne produit <strong>rien</strong> pour un client à une seule année → ces clients sont <strong>exclus naturellement</strong>, sans test explicite.</p></div>
+    </div>
+  </details>
+
+  <details>
+    <summary><span class="num-badge">9</span>Paires de banques partageant <strong>≥ 50 %</strong> de leur clientèle (sans doublons de paires) <span class="q-badge">TRÈS DIFFICILE</span></summary>
+    <div class="det-body">
+      <div class="code"><pre><span class="cm">-- 1) clients distincts par banque + taille de chaque banque</span>
+BC  = DISTINCT (FOREACH R GENERATE banque, client);
+GB  = GROUP BC BY banque;
+NB  = FOREACH GB GENERATE group AS banque, COUNT(BC) AS n;
+
+<span class="cm">-- 2) self-join sur le client -&gt; clients communs entre 2 banques</span>
+BC2 = FOREACH BC GENERATE banque AS banque2, client AS client2;
+J   = JOIN BC BY client, BC2 BY client2;
+JF  = FILTER J BY banque &lt; banque2;   <span class="cm">-- évite doublons (B1,B2)/(B2,B1) et auto-paires</span>
+
+<span class="cm">-- 3) nb de clients communs par paire</span>
+GP     = GROUP JF BY (banque, banque2);
+COMMON = FOREACH GP GENERATE group.banque AS b1,
+            group.banque2 AS b2, COUNT(JF) AS communs;
+
+<span class="cm">-- 4) joindre les tailles puis garder communs &gt;= 50% de la plus petite banque</span>
+T1 = JOIN COMMON BY b1, NB BY banque;     <span class="cm">-- ajoute n1</span>
+T2 = JOIN T1 BY b2, NB BY banque;         <span class="cm">-- ajoute n2</span>
+RES = FOREACH T2 GENERATE b1, b2,
+        ( (n1 &lt; n2) ? n1 : n2 ) AS min_taille, communs;
+RES = FILTER RES BY communs &gt;= 0.5 * min_taille;
+RES = FOREACH RES GENERATE b1, b2;
+DUMP RES;</pre></div>
+      <div class="box tip"><span class="bt">Stratégie</span><p>Les 3 idées à retenir : <strong>(1)</strong> self-join pour trouver les clients communs, <strong>(2)</strong> <code>banque &lt; banque2</code> pour ne pas dupliquer les paires, <strong>(3)</strong> comparer à <strong>min(n1,n2)</strong> pour « ≥ 50 % de leur clientèle ».</p></div>
+    </div>
+  </details>
+
+  <div class="box qr">
+    <span class="bt">Quick Revision — Pig</span>
+    <p>Modèle : <strong>Atom</strong>·<strong>Tuple()</strong>·<strong>Bag{}</strong>·<strong>Map[ # ]</strong>. Script = <strong>LOAD → TRANSFORM → DUMP/STORE</strong>. <code>GROUP X BY c</code> → <code>{group, X:{...}}</code> ; <code>GROUP X ALL</code> → agrégation globale. <code>FOREACH … GENERATE</code> + <strong>SUM/MAX/MIN/AVG/COUNT</strong>. JOIN → champs <code>R1::champ</code>. <strong>FLATTEN</strong> aplatit tuple/map/bag. Réflexe compte « par X » = <code>GROUP BY X</code> + <code>COUNT</code> ; « total/max global » = <code>GROUP ALL</code> + <code>SUM/MAX</code> ; « débiteur global » = <code>GROUP BY client</code> + <code>SUM</code> + <code>FILTER</code>.</p>
+  </div>
+</section>
+
+<!-- ========================================================= -->
+<!-- CHEATSHEETS -->
+<!-- ========================================================= -->
+<section id="cheat">
+  <div class="chapter-head"><span class="chip c1">RÉVISION</span><span class="chip c2">EXPRESS</span></div>
+  <h2 class="sec">Cheatsheets finales</h2>
+  <p class="sec-sub">À relire dans les 30 minutes avant l'épreuve.</p>
+
+  <div class="grid g2">
+    <div class="card">
+      <h4>📊 Chiffres &amp; valeurs par défaut</h4>
+      <div class="kv">
+        <div>Bloc HDFS</div><div>128 Mo (Hadoop 2.x)</div>
+        <div>Réplication</div><div>3</div>
+        <div>Heartbeat DN</div><div>3 s</div>
+        <div>Block report</div><div>~6 h</div>
+        <div>Timeout DN</div><div>~630 s</div>
+        <div>Safe Mode</div><div>95 % des DN</div>
+        <div>Paquet écriture</div><div>64 Ko</div>
+        <div>Réplication du jar</div><div>10</div>
+        <div>Reducers défaut</div><div>1</div>
+        <div>TaskTracker perdu</div><div>10 min</div>
+        <div>YARN scalabilité</div><div>10 000 nœuds</div>
+        <div>PigStorage défaut</div><div>\t (tab)</div>
+      </div>
+    </div>
+    <div class="card">
+      <h4>🔁 Correspondances v1 ↔ YARN</h4>
+      <div class="kv">
+        <div>JobTracker</div><div>ResourceManager + ApplicationMaster</div>
+        <div>TaskTracker</div><div>NodeManager</div>
+        <div>Slot</div><div>Container</div>
+        <div>Gestion ressources</div><div>ResourceManager</div>
+        <div>Coordination appli</div><div>ApplicationMaster</div>
+      </div>
+      <h4 style="margin-top:18px">🐷 Délimiteurs Pig</h4>
+      <div class="pills">
+        <span class="pill">Tuple → <b>( )</b></span>
+        <span class="pill">Bag → <b>{ }</b></span>
+        <span class="pill">Map → <b>[ # ]</b></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h4>🧩 Index vol.csv (à mémoriser pour MapReduce ET Pig)</h4>
+    <div class="pills">
+      <span class="pill">[0] <b>annee</b></span>
+      <span class="pill">[1] mois</span>
+      <span class="pill">[2] jour</span>
+      <span class="pill">[3] num_vol</span>
+      <span class="pill">[4] <b>depart</b></span>
+      <span class="pill">[5] <b>arrivee</b></span>
+      <span class="pill">[6] <b>distance</b></span>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h4>⚡ Réflexes « par quoi je commence ? »</h4>
+    <div class="tw"><table>
+      <thead><tr><th>La question demande…</th><th>MapReduce</th><th>Pig</th></tr></thead>
+      <tbody>
+        <tr><td>Compter par X</td><td>clé=X, val=1, Reduce=SUM</td><td>GROUP BY X + COUNT</td></tr>
+        <tr><td>Total / Max global</td><td>clé fixe, Reduce=SUM/MAX</td><td>GROUP ALL + SUM/MAX</td></tr>
+        <tr><td>Filtrer puis agréger</td><td>if() dans map + Reduce</td><td>FILTER puis GROUP</td></tr>
+        <tr><td>Agréger par client global</td><td>clé=client, Reduce=SUM</td><td>GROUP BY client + SUM</td></tr>
+        <tr><td>Comparer 2 relations</td><td>2 sources / clé commune</td><td>JOIN</td></tr>
+        <tr><td>Sans doublons</td><td>—</td><td>DISTINCT</td></tr>
+        <tr><td>Trier</td><td>tri du Shuffle (par clé)</td><td>ORDER BY</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<!-- ========================================================= -->
+<!-- PIEGES -->
+<!-- ========================================================= -->
+<section id="traps">
+  <h2 class="sec">🎭 Les pièges &amp; questions tordues du prof</h2>
+  <p class="sec-sub">Ce qui fait perdre des points bêtement — anticipe-les.</p>
+
+  <div class="grid g2">
+    <div class="box err" style="margin:0"><span class="bt">Piège 1</span><p>« Le Secondary NameNode est un backup. » → <strong>FAUX</strong>. Il ne fait que fusionner FsImage+EditLog.</p></div>
+    <div class="box err" style="margin:0"><span class="bt">Piège 2</span><p>« Mode local = HDFS. » → <strong>FAUX</strong>, c'est le FS de l'hôte. HDFS = pseudo-distribué &amp; distribué.</p></div>
+    <div class="box err" style="margin:0"><span class="bt">Piège 3</span><p>« Split = Bloc. » → <strong>NON</strong> : split logique, bloc physique. Un split peut chevaucher des blocs.</p></div>
+    <div class="box err" style="margin:0"><span class="bt">Piège 4</span><p>« Reduce démarre pendant Map. » → <strong>NON</strong> : Reduce attend la fin de TOUS les Mappers.</p></div>
+    <div class="box err" style="margin:0"><span class="bt">Piège 5</span><p>Compter des clients sans <code>DISTINCT (banque,client)</code> → on compte les lignes (années), pas les clients.</p></div>
+    <div class="box err" style="margin:0"><span class="bt">Piège 6</span><p>Paire d'aéroports <strong>sans normaliser</strong> (tri) → A-B ≠ B-A → mauvais comptage.</p></div>
+    <div class="box err" style="margin:0"><span class="bt">Piège 7</span><p>Oublier de supprimer le dossier <strong>output</strong> avant de relancer un job → exception.</p></div>
+    <div class="box err" style="margin:0"><span class="bt">Piège 8</span><p>Le JobTracker gère <strong>ressources ET ordonnancement</strong> (≠ YARN qui les sépare).</p></div>
+    <div class="box err" style="margin:0"><span class="bt">Piège 9</span><p>Auto-jointure Pig <strong>sans 2 alias distincts</strong> → erreur. Charge/duplique la relation.</p></div>
+    <div class="box err" style="margin:0"><span class="bt">Piège 10</span><p>Confondre <code>exec</code> (bags non accessibles après) et <code>run</code> (bags accessibles) dans Grunt.</p></div>
+  </div>
+
+  <div class="box hot" style="margin-top:18px">
+    <span class="bt">Questions de cours « ouvertes » fréquentes</span>
+    <ul>
+      <li>Différence <strong>HDFS Fédération</strong> vs <strong>HA</strong> ? (Fédération = scalabilité/isolation via plusieurs namespaces ; HA = continuité de service via Actif/Standby.)</li>
+      <li>Rôle de <strong>ZooKeeper</strong> en HA ? (Détecter la panne + élire le nouvel actif.)</li>
+      <li>Pourquoi YARN remplace MRv1 ? (Scalabilité, utilisation des ressources, multi-tenant.)</li>
+      <li>À quoi sert le <strong>Combiner</strong> ? (↓ trafic réseau ; mini-reduce local.)</li>
+      <li>WORM ? (Write Once Read Many.)</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ========================================================= -->
+<!-- EXAM BLANC -->
+<!-- ========================================================= -->
+<section id="exam">
+  <h2 class="sec">📝 Examen blanc (avec corrections)</h2>
+  <p class="sec-sub">Teste-toi : réfléchis avant de cliquer « Voir la réponse ».</p>
+
+  <h3>Partie A — Questions de cours</h3>
+
+  <div class="quiz">
+    <div class="qn"><span class="num">Q1.</span> Citez les 2 composants de base de Hadoop et leur rôle.</div>
+    <details class="reveal"><summary>Voir la réponse</summary><div class="det-body"><p><strong>HDFS</strong> = stockage distribué ; <strong>MapReduce/YARN</strong> = traitement distribué. Hadoop est écrit en Java, sous licence Apache.</p></div></details>
+  </div>
+
+  <div class="quiz">
+    <div class="qn"><span class="num">Q2.</span> Quelle est la taille de bloc par défaut et le facteur de réplication ? Pourquoi des blocs aussi gros ?</div>
+    <details class="reveal"><summary>Voir la réponse</summary><div class="det-body"><p>Bloc = <strong>128 Mo</strong> (Hadoop 2.x), réplication = <strong>3</strong>. Gros blocs → <strong>minimiser le temps de recherche/localisation</strong> des blocs.</p></div></details>
+  </div>
+
+  <div class="quiz">
+    <div class="qn"><span class="num">Q3.</span> Expliquez la différence entre NameNode et Secondary NameNode.</div>
+    <details class="reveal"><summary>Voir la réponse</summary><div class="det-body"><p><strong>NameNode</strong> = maître, garde les métadonnées en RAM (FsImage + EditLog), SPOF. <strong>Secondary NameNode</strong> = fusionne périodiquement FsImage+EditLog pour limiter la taille de l'EditLog. <strong>Ce n'est PAS un backup et il ne remplace pas le NameNode.</strong></p></div></details>
+  </div>
+
+  <div class="quiz">
+    <div class="qn"><span class="num">Q4.</span> Décrivez les phases d'un job MapReduce.</div>
+    <details class="reveal"><summary>Voir la réponse</summary><div class="det-body"><p><strong>Map</strong> (1 par split, produit &lt;k,v&gt;) → <strong>Shuffle</strong> (tri local + partitionnement hash(clé)%NR → même clé au même Reducer + fusion) → <strong>Reduce</strong> (agrégation, écrit dans HDFS). <strong>Combine</strong> (optionnel) = mini-reduce local avant Shuffle pour réduire le réseau.</p></div></details>
+  </div>
+
+  <div class="quiz">
+    <div class="qn"><span class="num">Q5.</span> Quelles sont les 3 limites de MapReduce v1 corrigées par YARN ?</div>
+    <details class="reveal"><summary>Voir la réponse</summary><div class="det-body"><p><strong>1. Évolutivité</strong> (~4000 nœuds → 10 000 avec YARN). <strong>2. Utilisation des ressources</strong> (slots Map/Reduce séparés → conteneurs génériques). <strong>3. Multi-tenant</strong> (MRv1 = MapReduce seulement → YARN supporte tout type de traitement).</p></div></details>
+  </div>
+
+  <div class="quiz">
+    <div class="qn"><span class="num">Q6.</span> Donnez le modèle de données de Pig avec un exemple de chaque.</div>
+    <details class="reveal"><summary>Voir la réponse</summary><div class="det-body"><p><strong>Atom</strong> : 60. <strong>Tuple ()</strong> : (Rabat,2008,3). <strong>Bag {}</strong> : {(Rabat,2008,3),(Fes,2009,2)}. <strong>Map [#]</strong> : [nom#Ali, age#10].</p></div></details>
+  </div>
+
+  <h3>Partie B — Code MapReduce</h3>
+
+  <div class="quiz">
+    <div class="qn"><span class="num">B1.</span> Écrivez le Mapper et le Reducer qui calculent la <strong>distance totale parcourue par tous les vols</strong> (vol.csv).</div>
+    <details class="reveal"><summary>Voir la réponse</summary><div class="det-body">
+      <div class="code"><pre><span class="kw2">public static class</span> Map <span class="kw2">extends</span> Mapper&lt;LongWritable,Text,Text,IntWritable&gt;{
+  <span class="kw2">private final static</span> Text KEY = <span class="kw2">new</span> Text(<span class="st">"Distance_Totale"</span>);
+  <span class="kw2">public void</span> map(LongWritable k,Text v,Context ctx){
+    String[] w = v.toString().split(<span class="st">";"</span>);
+    <span class="kw2">if</span>(w.length&gt;=<span class="nm">7</span>){
+      <span class="kw2">try</span>{ ctx.write(KEY,<span class="kw2">new</span> IntWritable(Integer.parseInt(w[<span class="nm">6</span>].trim()))); }
+      <span class="kw2">catch</span>(NumberFormatException e){}
+    }
+  }
+}
+<span class="kw2">public static class</span> Reduce <span class="kw2">extends</span> Reducer&lt;Text,IntWritable,Text,IntWritable&gt;{
+  <span class="kw2">public void</span> reduce(Text k,Iterable&lt;IntWritable&gt; vals,Context ctx){
+    <span class="kw2">int</span> sum=<span class="nm">0</span>; <span class="kw2">for</span>(IntWritable val:vals) sum+=val.get();
+    ctx.write(k,<span class="kw2">new</span> IntWritable(sum));
+  }
+}</pre></div>
+      <p class="mini-note">Clé fixe (comme WordTotal) + Reduce qui somme la distance (word[6]).</p>
+    </div></details>
+  </div>
+
+  <div class="quiz">
+    <div class="qn"><span class="num">B2.</span> Modifiez la logique du Mapper pour compter le <strong>nombre de vols par année</strong>.</div>
+    <details class="reveal"><summary>Voir la réponse</summary><div class="det-body">
+      <div class="code"><pre><span class="kw2">public void</span> map(LongWritable k,Text v,Context ctx){
+  String[] w = v.toString().split(<span class="st">";"</span>);
+  <span class="kw2">if</span>(w.length&gt;=<span class="nm">1</span>)
+    ctx.write(<span class="kw2">new</span> Text(w[<span class="nm">0</span>].trim()), <span class="kw2">new</span> IntWritable(<span class="nm">1</span>)); <span class="cm">// clé = année</span>
+}
+<span class="cm">// Reduce = somme (identique WordCount)</span></pre></div>
+    </div></details>
+  </div>
+
+  <h3>Partie C — Code Pig</h3>
+
+  <div class="quiz">
+    <div class="qn"><span class="num">C1.</span> Sur <code>temp.csv (year;temp;region)</code>, écrivez un script donnant la <strong>température moyenne par région</strong>.</div>
+    <details class="reveal"><summary>Voir la réponse</summary><div class="det-body">
+      <div class="code"><pre>R = LOAD <span class="st">'temp.csv'</span> USING PigStorage(<span class="st">';'</span>)
+    AS (year:chararray, temp:int, region:int);
+G = GROUP R BY region;
+M = FOREACH G GENERATE group AS region, AVG(R.temp) AS moyenne;
+DUMP M;</pre></div>
+    </div></details>
+  </div>
+
+  <div class="quiz">
+    <div class="qn"><span class="num">C2.</span> Sur <code>bank.csv</code>, donnez les <strong>id des clients débiteurs au global</strong> (Σversé &lt; Σretiré).</div>
+    <details class="reveal"><summary>Voir la réponse</summary><div class="det-body">
+      <div class="code"><pre>R = LOAD <span class="st">'bank.csv'</span> USING PigStorage(<span class="st">';'</span>)
+    AS (banque:chararray,client:int,verse:double,retire:double,annee:int);
+G = GROUP R BY client;
+A = FOREACH G GENERATE group AS client, SUM(R.verse) AS tv, SUM(R.retire) AS tr;
+D = FILTER A BY tv &lt; tr;
+RES = FOREACH D GENERATE client;
+DUMP RES;</pre></div>
+    </div></details>
+  </div>
+
+  <div class="quiz">
+    <div class="qn"><span class="num">C3.</span> Sur <code>vol.csv</code>, donnez le <strong>nombre de vols par paire (depart, arrivee)</strong> en distinguant le sens.</div>
+    <details class="reveal"><summary>Voir la réponse</summary><div class="det-body">
+      <div class="code"><pre>R = LOAD <span class="st">'vol.csv'</span> USING PigStorage(<span class="st">';'</span>)
+    AS (annee:int,mois:int,jour:int,num_vol:chararray,
+        depart:chararray,arrivee:chararray,distance:int);
+G = GROUP R BY (depart, arrivee);
+N = FOREACH G GENERATE group AS trajet, COUNT(R) AS nb;
+DUMP N;</pre></div>
+      <p class="mini-note">Avec distinction du sens → on groupe par le couple <code>(depart, arrivee)</code> directement, sans normalisation.</p>
+    </div></details>
+  </div>
+
+  <div class="box hot" style="margin-top:24px">
+    <span class="bt">Conseil de fin</span>
+    <p>En exam : <strong>écris toujours le LOAD complet avec le bon séparateur et le schéma typé</strong> (c'est souvent noté à part). Pour MapReduce, n'oublie pas <code>split(";")</code>, le test <code>length</code>, le <code>trim()</code>, et la bonne classe générique du Mapper/Reducer. Bonne chance, Hatim — tu connais le terrain. 🐘</p>
+  </div>
+</section>
+
+</main>
+</div>
+</div>
+
+<footer class="foot">
+  <p><b>Révision Big Data — Écosystème Hadoop</b> · EMSI Rabat · Pr. N. El Faddouli · 2025-2026</p>
+  <p>Synthèse personnelle de Hatim — couvre Généralités · HDFS · MapReduce/YARN · Pig + Ateliers 1→5 + exercices.</p>
+  <div class="tagrow" style="justify-content:center">
+    <span class="tag">HDFS</span><span class="tag">MapReduce</span><span class="tag">YARN</span><span class="tag">Pig Latin</span><span class="tag">vol.csv</span><span class="tag">bank.csv</span><span class="tag">temp.csv</span>
+  </div>
+  <p style="margin-top:14px;color:var(--faint)">⚠️ Vérifie toujours les valeurs par défaut avec ta version de cours — ce guide suit fidèlement les slides du Pr. El Faddouli.</p>
+</footer>
+
+<button class="backtop" id="backtop" title="Haut de page">↑</button>
+
+<script>
+(function(){
+  // ---- Theme ----
+  var root=document.documentElement, btn=document.getElementById('themeBtn');
+  function setIcon(){ btn.textContent = root.classList.contains('dark') ? '🌙' : '☀️'; }
+  try{ var saved=localStorage.getItem('bd-theme'); if(saved==='light') root.classList.remove('dark'); }catch(e){}
+  setIcon();
+  btn.addEventListener('click',function(){
+    root.classList.toggle('dark'); setIcon();
+    try{ localStorage.setItem('bd-theme', root.classList.contains('dark')?'dark':'light'); }catch(e){}
+  });
+
+  // ---- Progress bar ----
+  var bar=document.getElementById('progress');
+  function onScroll(){
+    var h=document.documentElement, max=h.scrollHeight-h.clientHeight;
+    var p=max>0?(h.scrollTop/max*100):0;
+    bar.style.width=p+'%';
+    var bt=document.getElementById('backtop');
+    if(h.scrollTop>500) bt.classList.add('show'); else bt.classList.remove('show');
+  }
+  window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
+
+  // ---- Back to top ----
+  document.getElementById('backtop').addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
+
+  // ---- Scroll spy ----
+  var links=[].slice.call(document.querySelectorAll('#toc a'));
+  var map={}; links.forEach(function(a){ var id=a.getAttribute('href').slice(1); var el=document.getElementById(id); if(el) map[id]=a; });
+  var ids=Object.keys(map);
+  function spy(){
+    var pos=window.scrollY+120, cur=null;
+    ids.forEach(function(id){ var el=document.getElementById(id); if(el && el.offsetTop<=pos) cur=id; });
+    links.forEach(function(a){a.classList.remove('active');});
+    if(cur && map[cur]) map[cur].classList.add('active');
+  }
+  window.addEventListener('scroll',spy,{passive:true}); spy();
+})();
+</script>
+</body>
+</html>

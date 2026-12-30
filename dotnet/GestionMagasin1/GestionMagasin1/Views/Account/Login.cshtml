@@ -1,0 +1,31 @@
+﻿<div class="fade-in">
+    <div class="card p-4 slide-up" style="max-width:420px;margin:80px auto;">
+        <h3 class="text-center mb-4">
+            <i class="bi bi-lock"></i> Connexion
+        </h3>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger">@ViewBag.Error</div>
+        }
+
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+
+            <div class="mb-3">
+                <label>Username</label>
+                <input class="form-control" name="username" required />
+            </div>
+
+            <div class="mb-4">
+                <label>Password</label>
+                <input type="password" class="form-control" name="password" required />
+            </div>
+
+            <button class="btn btn-primary w-100">
+                <i class="bi bi-box-arrow-in-right"></i> Login
+            </button>
+        }
+    </div>
+</div>

@@ -1,0 +1,41 @@
+﻿@model GestionMagasin1.Models.RetourViewModel
+
+<div class="card p-4">
+    <h3 class="text-center mb-4">🔁 Remboursement</h3>
+
+    <p><b>Retour #</b> @Model.IdRetour</p>
+    <p><b>Vente liée :</b> @Model.IdVente</p>
+    <p><b>Date :</b> @Model.DateRetour</p>
+
+    <table class="table table-bordered mt-3">
+        <thead>
+            <tr>
+                <th>Produit</th>
+                <th>Quantité</th>
+                <th>Prix</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var l in Model.Lignes)
+            {
+                <tr>
+                    <td>@l.Produit</td>
+                    <td>@l.Quantite</td>
+                    <td>@l.PrixUnitaire DH</td>
+                    <td>@l.Total DH</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <h4 class="text-end text-danger">
+        Total remboursé : @Model.TotalRemboursement DH
+    </h4>
+
+    <div class="mt-4">
+        <a class="btn btn-primary" href="/Retours/Pdf/@Model.IdRetour">
+            📄 PDF Remboursement
+        </a>
+    </div>
+</div>

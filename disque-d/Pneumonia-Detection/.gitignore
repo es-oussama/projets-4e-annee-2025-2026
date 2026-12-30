@@ -1,0 +1,6 @@
+dataset/
+models/
+*.h5
+*.zip
+*.tar
+*.gz

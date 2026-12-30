@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Architecture — Plateforme de Révision Premium | EMSI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN TOKENS
+   ============================================================ */
+:root {
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Outfit', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* Dark theme (default) */
+  --bg: #0a0e14;
+  --bg-2: #0e141d;
+  --surface: #121a24;
+  --surface-2: #18222e;
+  --border: #243240;
+  --border-soft: #1c2733;
+  --text: #e6edf3;
+  --text-2: #9bb0c0;
+  --text-3: #6c8198;
+
+  --teal: #2dd4bf;
+  --teal-soft: #2dd4bf22;
+  --cyan: #38bdf8;
+  --amber: #f5b14c;
+  --amber-soft: #f5b14c1f;
+  --rose: #fb7185;
+  --rose-soft: #fb71851c;
+  --violet: #a78bfa;
+  --green: #4ade80;
+  --green-soft: #4ade8018;
+
+  --shadow: 0 18px 50px -20px rgba(0,0,0,.7);
+  --glow-teal: 0 0 40px -8px rgba(45,212,191,.45);
+  --radius: 18px;
+  --radius-sm: 12px;
+  --maxw: 1080px;
+}
+[data-theme="light"] {
+  --bg: #f4f1ea;
+  --bg-2: #efeae0;
+  --surface: #ffffff;
+  --surface-2: #faf7f1;
+  --border: #e0d8c9;
+  --border-soft: #ece5d8;
+  --text: #1d2630;
+  --text-2: #4d5d6c;
+  --text-3: #7d8d9c;
+  --teal: #0d9488;
+  --teal-soft: #0d948814;
+  --cyan: #0284c7;
+  --amber: #b45309;
+  --amber-soft: #b453091a;
+  --rose: #be123c;
+  --rose-soft: #be123c12;
+  --violet: #7c3aed;
+  --green: #15803d;
+  --green-soft: #15803d12;
+  --shadow: 0 18px 44px -24px rgba(40,30,10,.35);
+  --glow-teal: 0 0 36px -10px rgba(13,148,136,.35);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; scroll-padding-top:90px; }
+body {
+  font-family:var(--font-body);
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  transition:background .4s ease, color .4s ease;
+  overflow-x:clip;
+}
+
+/* Background atmosphere */
+body::before {
+  content:''; position:fixed; inset:0; z-index:-2;
+  background:
+    radial-gradient(800px 500px at 80% -5%, rgba(45,212,191,.10), transparent 60%),
+    radial-gradient(700px 500px at 0% 30%, rgba(56,189,248,.07), transparent 55%),
+    radial-gradient(600px 600px at 100% 100%, rgba(167,139,250,.06), transparent 60%);
+  pointer-events:none;
+}
+[data-theme="light"] body::before {
+  background:
+    radial-gradient(800px 500px at 80% -5%, rgba(13,148,136,.12), transparent 60%),
+    radial-gradient(700px 500px at 0% 30%, rgba(2,132,199,.08), transparent 55%);
+}
+body::after {
+  content:''; position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.025;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ============================================================
+   TOP NAV + PROGRESS
+   ============================================================ */
+.progress-bar {
+  position:fixed; top:0; left:0; height:3px; width:0%;
+  background:linear-gradient(90deg, var(--teal), var(--cyan));
+  z-index:200; box-shadow:0 0 12px var(--teal); transition:width .1s linear;
+}
+.topnav {
+  position:sticky; top:0; z-index:150;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px clamp(16px,4vw,40px);
+  background:color-mix(in srgb, var(--bg) 78%, transparent);
+  backdrop-filter:blur(16px) saturate(140%);
+  border-bottom:1px solid var(--border-soft);
+}
+.brand { display:flex; align-items:center; gap:12px; font-weight:600; letter-spacing:.3px; }
+.brand .logo {
+  width:34px; height:34px; border-radius:9px; flex-shrink:0;
+  background:linear-gradient(135deg, var(--teal), var(--cyan));
+  display:grid; place-items:center; font-family:var(--font-mono); font-weight:600;
+  color:#04130f; box-shadow:var(--glow-teal); font-size:15px;
+}
+.brand small { display:block; font-size:.68rem; color:var(--text-3); font-weight:400; letter-spacing:.5px; }
+.nav-actions { display:flex; align-items:center; gap:10px; }
+.btn-ghost {
+  background:var(--surface); border:1px solid var(--border); color:var(--text-2);
+  padding:8px 12px; border-radius:10px; cursor:pointer; font-family:var(--font-body);
+  font-size:.85rem; display:flex; align-items:center; gap:7px; transition:.25s;
+}
+.btn-ghost:hover { color:var(--text); border-color:var(--teal); transform:translateY(-1px); }
+.menu-toggle { display:none; }
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.shell { display:grid; grid-template-columns:262px minmax(0,1fr); max-width:1400px; margin:0 auto; }
+aside.sidebar {
+  position:sticky; top:64px; align-self:start; height:calc(100vh - 64px); min-width:0;
+  overflow-y:auto; padding:26px 14px 60px 22px; border-right:1px solid var(--border-soft);
+  scrollbar-width:thin; scrollbar-color:var(--border) transparent;
+  background:var(--bg); z-index:10;
+}
+aside.sidebar::-webkit-scrollbar { width:6px; }
+aside.sidebar::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+.toc-group { margin-bottom:22px; }
+.toc-group h4 {
+  font-size:.68rem; text-transform:uppercase; letter-spacing:1.6px; color:var(--text-3);
+  margin-bottom:9px; font-weight:600; padding-left:10px;
+}
+.toc-group a {
+  display:flex; align-items:center; gap:9px; padding:7px 11px; border-radius:9px;
+  color:var(--text-2); text-decoration:none; font-size:.86rem; transition:.2s; line-height:1.35;
+  border:1px solid transparent;
+}
+.toc-group a .dot { width:5px; height:5px; border-radius:50%; background:var(--text-3); flex-shrink:0; transition:.2s; }
+.toc-group a:hover { background:var(--surface); color:var(--text); }
+.toc-group a.active { background:var(--teal-soft); color:var(--teal); border-color:color-mix(in srgb,var(--teal) 35%, transparent); font-weight:500; }
+.toc-group a.active .dot { background:var(--teal); box-shadow:0 0 8px var(--teal); }
+
+main { padding:0 clamp(18px,4vw,56px) 120px; max-width:var(--maxw); min-width:0; width:100%; overflow-wrap:break-word; }
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero { padding:64px 0 50px; position:relative; }
+.hero .eyebrow {
+  display:inline-flex; align-items:center; gap:8px; font-family:var(--font-mono);
+  font-size:.74rem; letter-spacing:1px; color:var(--teal); padding:6px 14px;
+  border:1px solid color-mix(in srgb,var(--teal) 30%, transparent); border-radius:100px;
+  background:var(--teal-soft); margin-bottom:22px; animation:fadeUp .7s both;
+}
+.hero h1 {
+  font-family:var(--font-display); font-weight:600; font-size:clamp(2.6rem,7vw,4.6rem);
+  line-height:1.02; letter-spacing:-1.5px; margin-bottom:18px; animation:fadeUp .7s .08s both;
+}
+.hero h1 .grad {
+  background:linear-gradient(120deg, var(--teal), var(--cyan) 60%, var(--violet));
+  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+  font-style:italic;
+}
+.hero p.lead { font-size:clamp(1.02rem,2.2vw,1.22rem); color:var(--text-2); max-width:640px; animation:fadeUp .7s .16s both; }
+.hero-stats { display:flex; flex-wrap:wrap; gap:14px; margin-top:34px; animation:fadeUp .7s .24s both; }
+.hero-stats .stat {
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm);
+  padding:16px 20px; min-width:124px;
+}
+.hero-stats .stat b { font-family:var(--font-display); font-size:1.7rem; display:block; color:var(--teal); line-height:1; }
+.hero-stats .stat span { font-size:.78rem; color:var(--text-3); }
+
+@keyframes fadeUp { from{opacity:0; transform:translateY(22px);} to{opacity:1; transform:none;} }
+
+/* ============================================================
+   SECTIONS / TYPOGRAPHY
+   ============================================================ */
+section.block { padding-top:54px; scroll-margin-top:80px; }
+.sec-head { display:flex; align-items:flex-start; gap:16px; margin-bottom:8px; }
+.sec-head .num {
+  font-family:var(--font-mono); font-size:.8rem; color:var(--teal); border:1px solid var(--border);
+  background:var(--surface); border-radius:9px; padding:7px 11px; flex-shrink:0; margin-top:6px;
+}
+.sec-head h2 { font-family:var(--font-display); font-weight:600; font-size:clamp(1.7rem,4vw,2.5rem); letter-spacing:-.6px; line-height:1.08; }
+.sec-head h2 .sub { display:block; font-family:var(--font-body); font-size:.9rem; color:var(--text-3); font-weight:400; margin-top:5px; letter-spacing:.2px; }
+.divider { height:1px; background:linear-gradient(90deg,var(--border),transparent); margin:18px 0 26px; }
+
+h3.lead-h { font-family:var(--font-display); font-size:1.35rem; font-weight:600; margin:30px 0 12px; letter-spacing:-.3px; color:var(--text); }
+h3.lead-h::before { content:''; display:inline-block; width:9px; height:18px; border-radius:3px; background:linear-gradient(var(--teal),var(--cyan)); margin-right:11px; vertical-align:-3px; }
+h4.mini-h { font-size:1.02rem; font-weight:600; margin:22px 0 8px; color:var(--text); }
+p { margin-bottom:13px; color:var(--text-2); }
+main p strong, main li strong { color:var(--text); font-weight:600; }
+ul.clean, ol.clean { margin:6px 0 16px 4px; padding-left:22px; }
+ul.clean li, ol.clean li { margin-bottom:7px; color:var(--text-2); }
+ul.clean li::marker { color:var(--teal); }
+code.inline { font-family:var(--font-mono); font-size:.82em; background:var(--surface-2); border:1px solid var(--border-soft); padding:1.5px 6px; border-radius:6px; color:var(--teal); }
+
+/* ============================================================
+   CARDS / CALLOUTS
+   ============================================================ */
+.card {
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+  padding:24px 26px; margin:18px 0; box-shadow:var(--shadow);
+}
+.grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr)); gap:16px; margin:18px 0; }
+
+.callout { border-radius:var(--radius-sm); padding:16px 18px 16px 18px; margin:18px 0; border:1px solid; position:relative; font-size:.93rem; }
+.callout .ttl { font-weight:600; display:flex; align-items:center; gap:8px; margin-bottom:6px; font-size:.92rem; letter-spacing:.2px; }
+.callout p:last-child, .callout ul:last-child { margin-bottom:0; }
+.callout ul { margin:6px 0 0 2px; padding-left:20px; }
+.callout li { margin-bottom:4px; }
+
+.c-exam { background:var(--amber-soft); border-color:color-mix(in srgb,var(--amber) 45%,transparent); }
+.c-exam .ttl { color:var(--amber); }
+.c-tip { background:var(--green-soft); border-color:color-mix(in srgb,var(--green) 40%,transparent); }
+.c-tip .ttl { color:var(--green); }
+.c-mistake { background:var(--rose-soft); border-color:color-mix(in srgb,var(--rose) 42%,transparent); }
+.c-mistake .ttl { color:var(--rose); }
+.c-def { background:color-mix(in srgb,var(--cyan) 10%,transparent); border-color:color-mix(in srgb,var(--cyan) 38%,transparent); }
+.c-def .ttl { color:var(--cyan); }
+.c-concept { background:color-mix(in srgb,var(--violet) 11%,transparent); border-color:color-mix(in srgb,var(--violet) 36%,transparent); }
+.c-concept .ttl { color:var(--violet); }
+.c-fire { background:linear-gradient(120deg,var(--rose-soft),var(--amber-soft)); border-color:color-mix(in srgb,var(--rose) 40%,transparent); }
+.c-fire .ttl { color:var(--rose); }
+
+/* ============================================================
+   TABLES
+   ============================================================ */
+.tbl-wrap { overflow-x:auto; margin:18px 0; border:1px solid var(--border); border-radius:var(--radius-sm); }
+table { border-collapse:collapse; width:100%; font-size:.86rem; min-width:520px; }
+thead th {
+  background:var(--surface-2); text-align:left; padding:12px 14px; font-weight:600; color:var(--text);
+  border-bottom:2px solid var(--border); font-size:.78rem; text-transform:uppercase; letter-spacing:.6px; white-space:nowrap;
+}
+tbody td { padding:11px 14px; border-bottom:1px solid var(--border-soft); color:var(--text-2); vertical-align:top; }
+tbody tr:last-child td { border-bottom:none; }
+tbody tr:hover { background:var(--surface-2); }
+td .ok { color:var(--green); font-weight:600; }
+td .no { color:var(--rose); font-weight:600; }
+.badge-imp { font-size:.7rem; font-weight:600; padding:2px 8px; border-radius:20px; white-space:nowrap; }
+.imp-high { background:var(--rose-soft); color:var(--rose); border:1px solid color-mix(in srgb,var(--rose) 40%,transparent); }
+.imp-med { background:var(--amber-soft); color:var(--amber); border:1px solid color-mix(in srgb,var(--amber) 40%,transparent); }
+.imp-low { background:var(--green-soft); color:var(--green); border:1px solid color-mix(in srgb,var(--green) 40%,transparent); }
+
+/* ============================================================
+   CODE BLOCKS
+   ============================================================ */
+.code {
+  background:#06090e; border:1px solid var(--border); border-radius:var(--radius-sm);
+  margin:16px 0; overflow:hidden; box-shadow:var(--shadow);
+}
+[data-theme="light"] .code { background:#1a232e; }
+.code .head {
+  display:flex; align-items:center; gap:8px; padding:9px 14px; background:rgba(255,255,255,.03);
+  border-bottom:1px solid var(--border); font-family:var(--font-mono); font-size:.72rem; color:#7d93a8; letter-spacing:.5px;
+}
+.code .head .dots { display:flex; gap:6px; }
+.code .head .dots i { width:10px; height:10px; border-radius:50%; display:inline-block; }
+.code .head .dots i:nth-child(1){background:#ff5f56;} .code .head .dots i:nth-child(2){background:#ffbd2e;} .code .head .dots i:nth-child(3){background:#27c93f;}
+.code pre { padding:16px 18px; overflow-x:auto; font-family:var(--font-mono); font-size:.8rem; line-height:1.65; color:#cdd9e5; }
+.code pre .k { color:#79c0ff; } .code pre .s { color:#a5d6a4; } .code pre .c { color:#637d92; font-style:italic; } .code pre .f { color:#d2a8ff; } .code pre .n { color:#ffa657; }
+
+/* ============================================================
+   COLLAPSIBLE / ACCORDION
+   ============================================================ */
+.acc { border:1px solid var(--border); border-radius:var(--radius-sm); margin:12px 0; overflow:hidden; background:var(--surface); }
+.acc summary {
+  list-style:none; cursor:pointer; padding:15px 20px; display:flex; align-items:center; gap:12px;
+  font-weight:500; user-select:none; transition:.2s;
+}
+.acc summary::-webkit-details-marker { display:none; }
+.acc summary:hover { background:var(--surface-2); }
+.acc summary .chev { margin-left:auto; transition:.3s; color:var(--text-3); }
+.acc[open] summary .chev { transform:rotate(90deg); color:var(--teal); }
+.acc summary .qtag { font-family:var(--font-mono); font-size:.72rem; color:var(--teal); border:1px solid var(--border); padding:2px 8px; border-radius:6px; flex-shrink:0; }
+.acc .body { padding:4px 20px 20px; border-top:1px solid var(--border-soft); }
+.acc .body p:first-child { margin-top:12px; }
+
+/* ============================================================
+   FLOW DIAGRAM (CSS)
+   ============================================================ */
+.flow { display:flex; align-items:stretch; gap:0; flex-wrap:wrap; margin:20px 0; }
+.flow .node {
+  flex:1; min-width:120px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm);
+  padding:14px 12px; text-align:center; position:relative;
+}
+.flow .node b { display:block; font-size:.92rem; color:var(--text); }
+.flow .node small { font-size:.72rem; color:var(--text-3); }
+.flow .arrow { display:grid; place-items:center; padding:0 6px; color:var(--teal); font-size:1.3rem; }
+.flow .node.bronze { border-color:#b87333; box-shadow:0 0 24px -14px #b87333; }
+.flow .node.silver { border-color:#9aa7b3; box-shadow:0 0 24px -14px #9aa7b3; }
+.flow .node.gold { border-color:var(--amber); box-shadow:0 0 24px -14px var(--amber); }
+
+/* ============================================================
+   QUIZ
+   ============================================================ */
+.quiz { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:22px 24px; margin:16px 0; box-shadow:var(--shadow); }
+.quiz .q { font-weight:600; margin-bottom:14px; display:flex; gap:10px; }
+.quiz .q .qn { font-family:var(--font-mono); color:var(--teal); flex-shrink:0; }
+.quiz .opt {
+  display:block; padding:11px 15px; border:1px solid var(--border); border-radius:10px; margin-bottom:8px;
+  cursor:pointer; transition:.18s; font-size:.9rem; background:var(--bg-2);
+}
+.quiz .opt:hover { border-color:var(--teal); transform:translateX(3px); }
+.quiz .opt.correct { border-color:var(--green); background:var(--green-soft); color:var(--green); font-weight:500; }
+.quiz .opt.wrong { border-color:var(--rose); background:var(--rose-soft); color:var(--rose); }
+.quiz .explain { margin-top:12px; padding:13px 15px; border-radius:10px; background:var(--teal-soft); border:1px solid color-mix(in srgb,var(--teal) 30%,transparent); font-size:.86rem; color:var(--text-2); display:none; }
+.quiz .explain.show { display:block; animation:fadeUp .4s; }
+.quiz .explain b { color:var(--teal); }
+
+/* ============================================================
+   CHEATSHEET
+   ============================================================ */
+.cheat-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr)); gap:16px; margin-top:20px; }
+.cheat-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:18px 20px; }
+.cheat-card h5 { font-family:var(--font-display); font-size:1.05rem; margin-bottom:10px; color:var(--teal); display:flex; align-items:center; gap:8px; }
+.cheat-card ul { list-style:none; }
+.cheat-card li { font-size:.82rem; padding:5px 0; border-bottom:1px dashed var(--border-soft); color:var(--text-2); display:flex; justify-content:space-between; gap:10px; }
+.cheat-card li:last-child { border-bottom:none; }
+.cheat-card li b { color:var(--text); white-space:nowrap; }
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+footer { text-align:center; padding:50px 20px; color:var(--text-3); font-size:.82rem; border-top:1px solid var(--border-soft); margin-top:60px; }
+footer .logo-f { font-family:var(--font-display); font-size:1.1rem; color:var(--text-2); margin-bottom:6px; }
+
+.fab { position:fixed; bottom:24px; right:24px; z-index:120; width:46px; height:46px; border-radius:50%; background:var(--teal); color:#04130f; border:none; cursor:pointer; box-shadow:var(--glow-teal); display:none; place-items:center; font-size:1.2rem; transition:.25s; }
+.fab.show { display:grid; } .fab:hover { transform:translateY(-3px) scale(1.05); }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width:920px) {
+  .shell { grid-template-columns:minmax(0,1fr); }
+  aside.sidebar {
+    position:fixed; top:0; left:0; height:100vh; width:280px; z-index:180; background:var(--bg);
+    transform:translateX(-100%); transition:transform .3s; border-right:1px solid var(--border);
+    box-shadow:var(--shadow); padding-top:74px;
+  }
+  aside.sidebar.open { transform:none; }
+  .menu-toggle { display:flex; }
+  main { max-width:100%; }
+  .sidebar-backdrop { position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:170; opacity:0; pointer-events:none; transition:.3s; }
+  .sidebar-backdrop.show { opacity:1; pointer-events:auto; }
+}
+
+/* Laptops / petites résolutions PC : on resserre la sidebar et les marges */
+@media (min-width:921px) and (max-width:1180px) {
+  .shell { grid-template-columns:230px minmax(0,1fr); }
+  aside.sidebar { padding:24px 10px 60px 16px; }
+  .toc-group a { font-size:.82rem; padding:6px 9px; }
+  main { padding:0 28px 110px; }
+}
+/* Écrans courts (faible hauteur) : la sidebar reste défilable sans masquer le bas */
+@media (min-width:921px) { aside.sidebar { padding-bottom:80px; } }
+
+/* Anti-débordement horizontal global */
+html, body { max-width:100%; overflow-x:clip; }
+.shell { width:100%; }
+img, pre, table, .code, .tbl-wrap, .flow, .grid2, .cheat-grid { max-width:100%; }
+.code pre, .tbl-wrap { overflow-x:auto; }
+code.inline { overflow-wrap:anywhere; word-break:break-word; }
+
+/* Animation d'apparition : ACTIVE uniquement si le JS confirme (body.anim).
+   Sans JS, ou si l'observer échoue, tout le contenu reste visible. */
+body.anim .reveal { opacity:0; transform:translateY(22px); transition:opacity .6s ease, transform .6s ease; }
+body.anim .reveal.in { opacity:1; transform:none; }
+@media (prefers-reduced-motion: reduce) {
+  body.anim .reveal { opacity:1 !important; transform:none !important; transition:none; }
+  html { scroll-behavior:auto; }
+}
+</style>
+</head>
+<body>
+<div class="progress-bar" id="progress"></div>
+
+<nav class="topnav">
+  <div class="brand">
+    <button class="btn-ghost menu-toggle" id="menuToggle" aria-label="menu">☰</button>
+    <div class="logo">DA</div>
+    <div>Data Architecture <small>EMSI · 4IASD · Révision Examen</small></div>
+  </div>
+  <div class="nav-actions">
+    <button class="btn-ghost" id="themeToggle"><span id="themeIcon">☀</span><span class="hide-sm" style="font-size:.8rem">Thème</span></button>
+  </div>
+</nav>
+
+<div class="shell">
+  <!-- ================= SIDEBAR TOC ================= -->
+  <aside class="sidebar" id="sidebar">
+    <div class="toc-group">
+      <h4>Démarrage</h4>
+      <a href="#hero"><span class="dot"></span>Accueil</a>
+      <a href="#roadmap"><span class="dot"></span>Carte du module</a>
+    </div>
+    <div class="toc-group">
+      <h4>Chapitres</h4>
+      <a href="#ch1"><span class="dot"></span>1 · Fondamentaux DE</a>
+      <a href="#ch2"><span class="dot"></span>2 · Architecture & Medallion</a>
+      <a href="#ch3"><span class="dot"></span>3 · Ingestion & Intégration</a>
+      <a href="#ch4"><span class="dot"></span>4 · Stockage & DWH</a>
+      <a href="#ch5"><span class="dot"></span>5 · Qualité & Gouvernance</a>
+    </div>
+    <div class="toc-group">
+      <h4>Travaux Pratiques</h4>
+      <a href="#tp3"><span class="dot"></span>TP3 · Airbyte + MinIO</a>
+      <a href="#tp4"><span class="dot"></span>TP4 · Apache Airflow</a>
+      <a href="#tp5"><span class="dot"></span>TP5 · ETL + Snowflake</a>
+      <a href="#tp6"><span class="dot"></span>TP6 · Great Expectations</a>
+      <a href="#tpspark"><span class="dot"></span>ENV · Spark + Ports</a>
+    </div>
+    <div class="toc-group">
+      <h4>Préparation Examen</h4>
+      <a href="#exam-qcm"><span class="dot"></span>QCM corrigés</a>
+      <a href="#exam-theory"><span class="dot"></span>Questions de cours</a>
+      <a href="#exam-exos"><span class="dot"></span>Exercices résolus</a>
+      <a href="#cheatsheet"><span class="dot"></span>Cheatsheet finale</a>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <main>
+
+    <!-- ===== HERO ===== -->
+    <header class="hero" id="hero">
+      <span class="eyebrow">⬡ PLATEFORME DE RÉVISION · NIVEAU MASTER</span>
+      <h1>Maîtrise <span class="grad">l'Architecture<br>des Données</span></h1>
+      <p class="lead">Tout le module condensé en un système de révision premium : résumés, schémas, corrections complètes des TP, pièges du prof, QCM et cheatsheet — calibré pour viser la meilleure note.</p>
+      <div class="hero-stats">
+        <div class="stat"><b>5</b><span>Chapitres</span></div>
+        <div class="stat"><b>4+1</b><span>TP + Setup</span></div>
+        <div class="stat"><b>25+</b><span>QCM & exercices</span></div>
+        <div class="stat"><b>100%</b><span>Orienté examen</span></div>
+      </div>
+    </header>
+
+    <!-- ===== ROADMAP ===== -->
+    <section class="block" id="roadmap">
+      <div class="sec-head"><span class="num">MAP</span><h2>Carte du module<span class="sub">Le fil rouge : de la donnée brute à la décision fiable</span></h2></div>
+      <div class="divider"></div>
+      <p>Le module suit le <strong>cycle de vie d'une donnée</strong> dans un système moderne. Chaque chapitre = une étape du pipeline. Comprends cette chaîne et tu relies automatiquement tous les concepts entre eux — c'est exactement la logique attendue à l'examen.</p>
+      <div class="flow">
+        <div class="node"><b>Sources</b><small>DB, API, CSV, IoT, logs</small></div>
+        <div class="arrow">→</div>
+        <div class="node"><b>Ingestion</b><small>Ch.3 · Airbyte, Kafka, NiFi</small></div>
+        <div class="arrow">→</div>
+        <div class="node"><b>Stockage</b><small>Ch.4 · Lake / Warehouse</small></div>
+        <div class="arrow">→</div>
+        <div class="node"><b>Transformation</b><small>ETL / ELT · Airflow</small></div>
+        <div class="arrow">→</div>
+        <div class="node"><b>Qualité</b><small>Ch.5 · GE, Observability</small></div>
+        <div class="arrow">→</div>
+        <div class="node gold"><b>Décision</b><small>BI · OLAP · ML</small></div>
+      </div>
+      <div class="callout c-tip"><div class="ttl">💡 Pro Tip — la phrase qui fait gagner des points</div><p>« L'ingestion est la <strong>première étape de tout pipeline de données</strong> ; sa qualité conditionne toute la chaîne en aval. » Cette phrase exacte revient dans les slides du Ch.3 — utilise-la en introduction de toute réponse sur l'ingestion.</p></div>
+    </section>
+
+    <!-- ============================================================
+         CHAPITRE 1
+         ============================================================ -->
+    <section class="block" id="ch1">
+      <div class="sec-head"><span class="num">CH 1</span><h2>Fondamentaux du Data Engineering<span class="sub">Le rôle, le vocabulaire et le cycle de vie de la donnée</span></h2></div>
+      <div class="divider"></div>
+
+      <h3 class="lead-h">A · Résumé du cours</h3>
+      <p>Le <strong>Data Engineering</strong> est la discipline qui consiste à concevoir, construire et maintenir les <strong>pipelines de données</strong> qui rendent la donnée disponible, fiable et exploitable pour l'analyse, la BI et le Machine Learning. Le data engineer est le « plombier » des données : il s'assure que la donnée circule des sources jusqu'aux consommateurs (analystes, data scientists, dashboards).</p>
+
+      <div class="callout c-def"><div class="ttl">📌 Définition — Pipeline de données</div><p>Suite d'étapes automatisées par lesquelles la donnée est <strong>collectée → transportée → transformée → stockée → servie</strong>. C'est l'ossature de tout système de données moderne.</p></div>
+
+      <h4 class="mini-h">Le cycle de vie de la donnée (Data Lifecycle)</h4>
+      <ul class="clean">
+        <li><strong>Génération</strong> : la donnée naît dans une source (application, capteur IoT, log, transaction).</li>
+        <li><strong>Ingestion</strong> : on la collecte et on l'amène dans le système cible (Ch.3).</li>
+        <li><strong>Stockage</strong> : Data Lake (brut) ou Data Warehouse (structuré) (Ch.4).</li>
+        <li><strong>Transformation</strong> : nettoyage, jointures, calcul de KPI (ETL / ELT).</li>
+        <li><strong>Service (Serving)</strong> : la donnée est exposée à la BI, aux modèles ML, aux applications.</li>
+      </ul>
+
+      <h3 class="lead-h">B · Explication approfondie</h3>
+      <p>Trois grandes familles de systèmes coexistent. Bien les distinguer est une <strong>question classique d'introduction d'examen</strong> :</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Système</th><th>Rôle</th><th>Données</th><th>Exemple</th></tr></thead>
+        <tbody>
+          <tr><td><strong>OLTP</strong> (base transactionnelle)</td><td>Opérations quotidiennes (insert/update)</td><td>Structurées, à jour</td><td>PostgreSQL, MySQL</td></tr>
+          <tr><td><strong>Data Lake</strong></td><td>Stocker tout, brut, pas cher</td><td>Brutes, tous formats</td><td>S3, MinIO, HDFS</td></tr>
+          <tr><td><strong>Data Warehouse</strong> (OLAP)</td><td>Analyse & décision</td><td>Structurées, nettoyées</td><td>Snowflake, BigQuery</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="callout c-exam"><div class="ttl">⚠️ Très important pour l'examen</div><p>Sache différencier <strong>OLTP vs OLAP</strong> et <strong>Data Lake vs Data Warehouse</strong> en une phrase chacun. C'est le socle qui réapparaît dans les Ch.3, 4 et 5. Si tu confonds ces termes, tu perds des points partout.</p></div>
+
+      <div class="callout c-mistake"><div class="ttl">❌ Erreur fréquente</div><p>Croire que « Data Engineer = Data Scientist ». Non : le DE <strong>construit les pipelines</strong> (la tuyauterie), le DS <strong>analyse / modélise</strong> sur les données livrées par le DE.</p></div>
+    </section>
+
+    <!-- ============================================================
+         CHAPITRE 2
+         ============================================================ -->
+    <section class="block" id="ch2">
+      <div class="sec-head"><span class="num">CH 2</span><h2>Architecture des données & Medallion<span class="sub">Lake, Warehouse, Lakehouse et les couches Bronze / Silver / Gold</span></h2></div>
+      <div class="divider"></div>
+
+      <h3 class="lead-h">A · Résumé du cours</h3>
+      <p>Une <strong>architecture de données</strong> définit comment les données sont organisées, stockées et raffinées progressivement. L'approche moderne dominante est l'<strong>architecture Medallion</strong> (en médaille), utilisée dans ton TP3 (couche Bronze sur MinIO).</p>
+
+      <h4 class="mini-h">Les 3 couches du Medallion</h4>
+      <div class="flow">
+        <div class="node bronze"><b>🥉 Bronze</b><small>Donnée brute, telle quelle, ingérée sans transformation</small></div>
+        <div class="arrow">→</div>
+        <div class="node silver"><b>🥈 Silver</b><small>Donnée nettoyée, dédupliquée, conforme, jointe</small></div>
+        <div class="arrow">→</div>
+        <div class="node gold"><b>🥇 Gold</b><small>Donnée agrégée, KPI, prête pour la BI / ML</small></div>
+      </div>
+
+      <div class="grid2">
+        <div class="callout c-def" style="margin:0"><div class="ttl">📌 Bronze</div><p>Copie fidèle de la source, <strong>aucune transformation</strong>. Sert d'archive et de point de rejeu. C'est ce que tu as construit dans le TP3 (météo → MinIO).</p></div>
+        <div class="callout c-def" style="margin:0"><div class="ttl">📌 Silver</div><p>Données <strong>validées et nettoyées</strong> (valeurs nulles, doublons, formats unifiés). Tables exploitables.</p></div>
+      </div>
+      <div class="callout c-def"><div class="ttl">📌 Gold</div><p>Données <strong>métier agrégées</strong> (chiffre d'affaires, KPI), modélisées en étoile, directement consommées par les dashboards.</p></div>
+
+      <h3 class="lead-h">B · Lake vs Warehouse vs Lakehouse</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Architecture</th><th>Principe</th><th>Force</th><th>Faiblesse</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Data Lake</strong></td><td>Tout stocker brut, à bas coût</td><td>Scalable, flexible, ML-friendly</td><td>Risque de <em>data swamp</em>, gouvernance dure</td></tr>
+          <tr><td><strong>Data Warehouse</strong></td><td>Données structurées pour l'analyse</td><td>Performance SQL, gouvernance forte</td><td>Coûteux, rigide, pas de non-structuré</td></tr>
+          <tr><td><strong>Lakehouse</strong></td><td>Hybride : le meilleur des deux</td><td>Flexibilité du lake + perf du warehouse</td><td>Plus complexe à mettre en place</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="callout c-concept"><div class="ttl">🧠 Concept clé — Data Swamp</div><p>Un Data Lake <strong>mal gouverné</strong> devient un « marécage de données » : on y déverse tout sans catalogage ni qualité, et plus personne ne retrouve ni ne fait confiance aux données. C'est l'argument central justifiant les chapitres Qualité (Ch.5) et la couche Silver du Medallion.</p></div>
+
+      <div class="callout c-exam"><div class="ttl">⚠️ Très important pour l'examen</div><p>Question piège classique : « Bronze contient-il des données transformées ? » → <strong>NON</strong>, Bronze = brut. La transformation commence en Silver. Retiens : <strong>Bronze=brut, Silver=propre, Gold=agrégé</strong>.</p></div>
+    </section>
+
+    <!-- ============================================================
+         CHAPITRE 3
+         ============================================================ -->
+    <section class="block" id="ch3">
+      <div class="sec-head"><span class="num">CH 3</span><h2>Ingestion & Intégration des données<span class="sub">Batch & Streaming · Sqoop · Airbyte · Kafka · NiFi</span></h2></div>
+      <div class="divider"></div>
+
+      <h3 class="lead-h">A · Résumé du cours</h3>
+      <div class="callout c-def"><div class="ttl">📌 Définition — Ingestion de données</div><p>Processus de <strong>collecte, importation et transfert</strong> de données depuis différentes sources vers un système cible (DB, warehouse, lakehouse) à des fins de stockage et d'analyse. C'est la <strong>première étape de tout pipeline de données</strong>.</p></div>
+
+      <h4 class="mini-h">Pourquoi l'ingestion est essentielle</h4>
+      <ul class="clean">
+        <li><strong>Automatiser</strong> → rapidité et efficacité.</li>
+        <li><strong>Faciliter l'accès</strong> → meilleure analyse et décision.</li>
+        <li><strong>Prioriser</strong> les données critiques.</li>
+        <li><strong>Unifier</strong> les données pour éviter les <strong>silos</strong>.</li>
+      </ul>
+      <div class="callout c-concept"><div class="ttl">🧠 Concept — Silo de données</div><p>Données <strong>isolées dans un service</strong> (le Marketing a ses données, la Finance les siennes…) et non partagées. Conséquences : mauvaise communication, duplication, décisions incohérentes. L'ingestion sert justement à <strong>casser les silos</strong>.</p></div>
+
+      <h4 class="mini-h">Les 3 types d'ingestion</h4>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Type</th><th>Principe</th><th>Idéal pour</th><th>Limite</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Batch (par lots)</strong></td><td>Données traitées en groupe à intervalles réguliers (fin de journée…)</td><td>Analyse historique</td><td>Pas adapté au temps réel</td></tr>
+          <tr><td><strong>Streaming</strong></td><td>Données traitées en temps réel dès leur génération</td><td>Flux continus, monitoring, fraude</td><td>Exigeant en ressources, erreurs/retards réseau</td></tr>
+          <tr><td><strong>Basée sur événements</strong></td><td>Données collectées uniquement quand un événement survient</td><td>Optimiser les ressources</td><td>Dépend de la détection d'événements</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3 class="lead-h">B · ETL vs ELT — LE concept piège</h3>
+      <div class="grid2">
+        <div class="card" style="margin:0;border-color:color-mix(in srgb,var(--cyan) 35%,transparent)">
+          <h4 class="mini-h" style="margin-top:0;color:var(--cyan)">ETL — Extract, Transform, Load</h4>
+          <p>On <strong>transforme AVANT</strong> de charger. Plus de contrôle, idéal pour données sensibles et transformations complexes. Approche classique (Sqoop).</p>
+          <div class="flow" style="margin:8px 0 0"><div class="node"><small>Extract</small></div><div class="arrow">→</div><div class="node"><small>Transform</small></div><div class="arrow">→</div><div class="node"><small>Load</small></div></div>
+        </div>
+        <div class="card" style="margin:0;border-color:color-mix(in srgb,var(--teal) 35%,transparent)">
+          <h4 class="mini-h" style="margin-top:0;color:var(--teal)">ELT — Extract, Load, Transform</h4>
+          <p>On <strong>charge D'ABORD</strong> dans la cible, puis on transforme dedans. Plus scalable, idéal Big Data et rapidité. Approche moderne (Airbyte).</p>
+          <div class="flow" style="margin:8px 0 0"><div class="node"><small>Extract</small></div><div class="arrow">→</div><div class="node"><small>Load</small></div><div class="arrow">→</div><div class="node"><small>Transform</small></div></div>
+        </div>
+      </div>
+      <div class="callout c-fire"><div class="ttl">🔥 Question à forte probabilité</div><p>« Quelle est la différence entre ETL et ELT ? Quand utiliser l'un ou l'autre ? »<br><strong>Réponse modèle :</strong> ETL transforme avant le chargement (contrôle, données sensibles, transformations complexes) ; ELT charge puis transforme dans le warehouse (scalable, big data, rapidité). Le mot-clé décisif = <strong>l'ordre de la transformation</strong>.</p></div>
+
+      <h3 class="lead-h">C · Les 4 outils à connaître</h3>
+
+      <details class="acc" open><summary><span class="qtag">BATCH</span> Apache Sqoop — l'ancêtre ETL <span class="chev">›</span></summary>
+        <div class="body">
+          <p><strong>Sqoop (SQL-to-Hadoop)</strong> : outil de transfert <strong>par lots</strong> entre bases relationnelles et systèmes Big Data (Hadoop). Il utilise <strong>JDBC</strong> et le parallélisme via <strong>MapReduce</strong>.</p>
+          <ul class="clean">
+            <li><strong>Importation</strong> : base relationnelle → Hadoop.</li>
+            <li><strong>Exportation</strong> : Hadoop → base relationnelle.</li>
+          </ul>
+          <div class="callout c-mistake" style="margin-bottom:0"><div class="ttl">❌ Limites & conclusion</div><p>Support limité aux bases relationnelles, faible extensibilité, <strong>pas adapté aux sources modernes (API, SaaS)</strong>. Sqoop est aujourd'hui <strong>considéré comme dépassé</strong> malgré son rôle historique.</p></div>
+        </div>
+      </details>
+
+      <details class="acc"><summary><span class="qtag">ELT</span> Airbyte — l'intégration moderne <span class="chev">›</span></summary>
+        <div class="body">
+          <p><strong>Airbyte</strong> : plateforme d'intégration <strong>moderne et open-source</strong> qui déplace les données de sources variées vers des destinations. Supporte les workflows <strong>ELT</strong>, accessible aux techniciens comme aux non-techniciens. Mode batch ou continu (streaming).</p>
+          <h4 class="mini-h">Fonctionnalités clés</h4>
+          <ul class="clean">
+            <li><strong>Open-source</strong> + support communautaire.</li>
+            <li><strong>+300 connecteurs</strong> préconstruits (API, DB, SaaS).</li>
+            <li><strong>Connecteurs personnalisés</strong> (Connector Builder).</li>
+            <li><strong>Synchronisation incrémentielle</strong> : ne synchronise que les données nouvelles/modifiées.</li>
+            <li><strong>Monitoring</strong> : logs et planification intégrés.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="acc"><summary><span class="qtag">STREAM</span> Apache Kafka — le streaming distribué <span class="chev">›</span></summary>
+        <div class="body">
+          <p><strong>Apache Kafka</strong> : plateforme distribuée de streaming (créée par <strong>LinkedIn</strong>, open-source) qui fonctionne comme un <strong>système de messagerie temps réel à grande échelle</strong>. Elle découple producteurs et consommateurs.</p>
+          <div class="callout c-concept"><div class="ttl">🧠 Le problème que Kafka résout</div><p>Avec 4 sources × 4 cibles = <strong>16 intégrations</strong> à gérer (protocole, format, schéma). Kafka ne supprime pas la complexité, il la <strong>découple</strong> : chaque système ne parle qu'à Kafka.</p></div>
+          <h4 class="mini-h">Architecture (à dessiner à l'examen)</h4>
+          <ul class="clean">
+            <li><strong>Producer</strong> : écrit les données dans les topics.</li>
+            <li><strong>Topic</strong> : canal / flux de données (comparable à une table, mais append-only, pas de SQL, pas d'update).</li>
+            <li><strong>Partition</strong> : sous-division d'un topic ; messages <strong>ordonnés</strong> dedans → permet le parallélisme.</li>
+            <li><strong>Offset</strong> : ID incrémental unique de chaque message dans une partition.</li>
+            <li><strong>Broker</strong> : serveur Kafka.</li>
+            <li><strong>Consumer</strong> : lit les données (modèle <em>pull</em>).</li>
+          </ul>
+          <div class="callout c-exam"><div class="ttl">⚠️ Règle à mémoriser</div><p><strong>Même clé (ex. <code class="inline">truck_id</code>) → même partition.</strong> L'ordre est garanti <strong>par partition</strong> via les offsets. Les topics sont <strong>immuables</strong> (append-only). Exemple du cours : flotte de camions envoyant leur position GPS toutes les 20s dans le topic <code class="inline">trucks_gps</code> à 10 partitions.</p></div>
+          <p><strong>Avantages :</strong> très haut débit, scalabilité horizontale (ajout de brokers/partitions), tolérance aux pannes (réplication), temps réel, découplage, persistance configurable.</p>
+        </div>
+      </details>
+
+      <details class="acc"><summary><span class="qtag">FLOW</span> Apache NiFi — gestion visuelle des flux <span class="chev">›</span></summary>
+        <div class="body">
+          <p><strong>Apache NiFi</strong> : outil de <strong>gestion de flux de données</strong> (ETL / routing) via une interface graphique <strong>drag-and-drop</strong>. Il fait collecte + transformation + routing, sans code.</p>
+          <ul class="clean">
+            <li><strong>Processors</strong> : étapes de traitement (ex. GetFile, ReplaceText, PutFile).</li>
+            <li><strong>FlowFiles</strong> : les données en circulation.</li>
+            <li><strong>Connections</strong> : liens entre processors (déclenchés selon réussite/échec).</li>
+          </ul>
+          <div class="callout c-tip" style="margin-bottom:0"><div class="ttl">💡 Kafka vs NiFi — à retenir</div><p><strong>Kafka = transport rapide</strong> des données (le « pipeline industriel »). <strong>NiFi = gestion + transformation + routing</strong> des flux. Ils sont <strong>complémentaires</strong>, pas concurrents.</p></div>
+        </div>
+      </details>
+
+      <h3 class="lead-h">D · Tableau de synthèse</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Critère</th><th>Sqoop</th><th>Airbyte</th><th>Important examen</th></tr></thead>
+        <tbody>
+          <tr><td>Période</td><td>Hadoop classique</td><td>Moderne</td><td><span class="badge-imp imp-med">Moyen</span></td></tr>
+          <tr><td>Type</td><td>ETL batch</td><td>ELT moderne</td><td><span class="badge-imp imp-high">Élevé</span></td></tr>
+          <tr><td>Sources</td><td>Bases SQL</td><td>API, SaaS, DB</td><td><span class="badge-imp imp-high">Élevé</span></td></tr>
+          <tr><td>Extensibilité</td><td class="no">Faible</td><td class="ok">Élevée</td><td><span class="badge-imp imp-med">Moyen</span></td></tr>
+          <tr><td>Interface</td><td>CLI</td><td>GUI + API</td><td><span class="badge-imp imp-low">Faible</span></td></tr>
+        </tbody>
+      </table></div>
+
+      <h3 class="lead-h">E · Erreurs fréquentes</h3>
+      <div class="callout c-mistake"><div class="ttl">❌ Confusions à éviter</div>
+        <ul>
+          <li><strong>Kafka ≠ NiFi</strong> : Kafka transporte, NiFi transforme/route.</li>
+          <li><strong>Batch ≠ Streaming</strong> : intervalles réguliers vs temps réel.</li>
+          <li><strong>Sync complète ≠ incrémentale</strong> : tout re-synchroniser vs seulement le nouveau/modifié.</li>
+          <li><strong>Topic Kafka n'est pas une table SQL</strong> : append-only, pas de requête ni d'update.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         CHAPITRE 4
+         ============================================================ -->
+    <section class="block" id="ch4">
+      <div class="sec-head"><span class="num">CH 4</span><h2>Stockage & Data Warehousing<span class="sub">Data Lake vs Warehouse · ETL/ELT · OLAP · Cube · Data Marts</span></h2></div>
+      <div class="divider"></div>
+
+      <h3 class="lead-h">A · Data Warehouse vs Data Lake</h3>
+      <div class="grid2">
+        <div class="card" style="margin:0">
+          <h4 class="mini-h" style="margin-top:0">🏛️ Data Warehouse (1990–2010)</h4>
+          <p>Formalisé par <strong>Bill Inmon & Ralph Kimball</strong> (architecture OLAP). Objectif : centraliser des données <strong>structurées, propres et organisées</strong> pour l'analyse décisionnelle (BI).</p>
+          <p><strong>Caractéristiques :</strong> tables relationnelles, schéma en <strong>étoile / flocon</strong>, processus <strong>ETL</strong>, forte gouvernance, perf SQL optimisée.</p>
+          <p><strong>Techno :</strong> Teradata, Oracle, IBM. <strong>Limites :</strong> coût élevé, peu flexible, difficile à scaler, inadapté au non-structuré.</p>
+        </div>
+        <div class="card" style="margin:0">
+          <h4 class="mini-h" style="margin-top:0">🌊 Data Lake (2010+)</h4>
+          <p>Apparaît avec le <strong>Big Data et le cloud</strong>. Objectif : stocker <strong>toutes</strong> les données brutes (structurées ou non) à grande échelle et faible coût.</p>
+          <p><strong>Caractéristiques :</strong> stockage massif, données structurées/semi/non structurées (JSON, XML…), haute scalabilité horizontale.</p>
+          <p><strong>Techno :</strong> Hadoop, Spark, Amazon S3. <strong>Limites :</strong> risque de <strong>data swamp</strong>, perf SQL moindre, gouvernance complexe.</p>
+        </div>
+      </div>
+
+      <div class="callout c-def"><div class="ttl">📌 Définition condensée à recracher</div><p><strong>Data Warehouse</strong> = données <em>structurées prêtes à l'analyse</em>. <strong>Data Lake</strong> = données <em>brutes, stockage massif</em>.</p></div>
+
+      <h3 class="lead-h">B · Pourquoi un Data Warehouse ?</h3>
+      <p>Sans warehouse : données <strong>dispersées</strong> dans plusieurs systèmes, <strong>silos</strong> entre départements (finance, marketing, RH, ventes), difficulté d'avoir une vision globale → données incohérentes et inexploitables.</p>
+      <p>Le DWH apporte 4 piliers :</p>
+      <ul class="clean">
+        <li><strong>Source unique de vérité</strong> : référentiel commun, données nettoyées et gouvernées, organisées par thèmes (ventes, clients, produits).</li>
+        <li><strong>Historisation</strong> : les données ne sont pas supprimées → analyse de l'évolution dans le temps.</li>
+        <li><strong>Usage BI</strong> : dashboards, rapports, détection de baisse de ventes par région.</li>
+        <li><strong>Aide à la décision & IA</strong> : prédiction d'achat, détection de fraude, prévision de stock.</li>
+      </ul>
+
+      <h3 class="lead-h">C · Le processus ETL en détail</h3>
+      <div class="flow">
+        <div class="node"><b>1 · Extract</b><small>Récupérer (DB, API, CSV)</small></div>
+        <div class="arrow">→</div>
+        <div class="node"><b>2 · Transform</b><small>Nettoyer & standardiser</small></div>
+        <div class="arrow">→</div>
+        <div class="node gold"><b>3 · Load</b><small>Charger dans le DWH</small></div>
+      </div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Étape</th><th>Ce qu'on fait</th><th>Problèmes fréquents</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Extract</strong></td><td>Sources multiples (PostgreSQL, MySQL, API, CSV/JSON)</td><td>Formats différents, latence (API/réseau), volume élevé</td></tr>
+          <tr><td><strong>Transform</strong></td><td>Nettoyage (nulls, doublons), standardisation (dates, unités), enrichissement (jointures, KPI)</td><td>Logique métier complexe, perte de données</td></tr>
+          <tr><td><strong>Load</strong></td><td>Charger dans des tables organisées pour l'analyse</td><td>Choisir full load vs incremental load</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout c-concept"><div class="ttl">🧠 Full load vs Incremental load</div><p><strong>Full load</strong> = on recharge <em>toutes</em> les données à chaque exécution. <strong>Incremental load</strong> = on charge <em>uniquement les nouvelles données ou les modifications</em> (ex : seulement les commandes du jour). L'incrémental est plus efficace mais demande de tracer les changements.</p></div>
+      <div class="callout c-tip"><div class="ttl">💡 Pourquoi l'ETL est critique</div><p>Les données brutes sont souvent <strong>incomplètes, incohérentes, dupliquées</strong>. Sans ETL → mauvaises décisions et perte de confiance. <strong>ETL = fiabilité des analyses.</strong> Bonnes pratiques : pipeline reproductible, logs/monitoring, gestion d'erreurs, tests de qualité.</p></div>
+
+      <h3 class="lead-h">D · OLTP vs OLAP</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Aspect</th><th>OLTP</th><th>OLAP</th></tr></thead>
+        <tbody>
+          <tr><td>Signification</td><td>Online Transaction Processing</td><td>Online Analytical Processing</td></tr>
+          <tr><td>But</td><td>Opérations quotidiennes (insert, update)</td><td>Analyse de grandes quantités de données</td></tr>
+          <tr><td>Requêtes</td><td>Transactions rapides, simples</td><td>Requêtes complexes, agrégations</td></tr>
+          <tr><td>Optimisé pour</td><td>Écriture</td><td>Lecture (analyse de millions de lignes)</td></tr>
+          <tr><td>Données</td><td>Courantes, applicatives</td><td>Multidimensionnelles, historiques</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3 class="lead-h">E · Cube de données & Data Marts</h3>
+      <div class="grid2">
+        <div class="callout c-def" style="margin:0"><div class="ttl">📌 Cube de données</div><p>Organisation <strong>multidimensionnelle</strong> du dataset. <strong>Dimensions</strong> : Temps, Produit, Géographie. <strong>Mesures</strong> : ventes, quantités. Permet d'analyser sous des perspectives variées ; avec l'OLAP la réponse aux requêtes complexes est <strong>quasi instantanée</strong>.</p></div>
+        <div class="callout c-def" style="margin:0"><div class="ttl">📌 Data Mart</div><p>« Magasin de données » <strong>spécialisé par département</strong> : sous-ensemble du DWH ne contenant que les dimensions/mesures pertinentes. Ex : Marketing → taux de clic, conversions ; Finance → CA, coûts, marges.</p></div>
+      </div>
+
+      <div class="callout c-exam"><div class="ttl">⚠️ Très important pour l'examen — le résumé à mémoriser</div><p><strong>Data Warehouse = centralisation + analyse · ETL = qualité des données · OLAP = analyse rapide · Data Marts = spécialisation par métier.</strong> Cette ligne est le résumé officiel du chapitre — réutilise-la en conclusion.</p></div>
+
+      <div class="callout c-mistake"><div class="ttl">❌ Erreurs fréquentes</div>
+        <ul>
+          <li><strong>OLTP ≠ OLAP</strong> : transactionnel (écriture) vs analytique (lecture).</li>
+          <li><strong>Data Mart ⊂ Data Warehouse</strong> : le mart est un sous-ensemble par métier, pas un système indépendant.</li>
+          <li>Confondre <strong>dimension</strong> (axe d'analyse : temps, produit) et <strong>mesure</strong> (valeur numérique : ventes).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         CHAPITRE 5
+         ============================================================ -->
+    <section class="block" id="ch5">
+      <div class="sec-head"><span class="num">CH 5</span><h2>Qualité des données & Gouvernance<span class="sub">Data Testing · Great Expectations · Data Observability</span></h2></div>
+      <div class="divider"></div>
+
+      <h3 class="lead-h">A · Résumé du cours</h3>
+      <div class="callout c-concept"><div class="ttl">🧠 L'histoire du cours (à citer !)</div><p>Lundi 9h : une entreprise e-commerce voit <strong>+300% de ventes</strong> 🎉. À midi : les données étaient <strong>fausses</strong> — des commandes <strong>dupliquées</strong>. Question centrale : <strong>« Peut-on faire confiance aux données ? »</strong> C'est l'accroche parfaite pour toute réponse sur la qualité.</p></div>
+
+      <div class="callout c-def"><div class="ttl">📌 Définition — Qualité des données</div><p>Capacité des données à être <strong>fiables pour prendre des décisions</strong>. Analogie du cours : <strong>les données sont comme l'eau</strong> — eau propre → décisions fiables ; eau contaminée → décisions dangereuses.</p></div>
+
+      <h4 class="mini-h">Les dimensions de la qualité (à connaître par cœur)</h4>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Dimension</th><th>Vérifie que…</th><th>Exemple</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Complétude</strong></td><td>Pas de valeurs manquantes</td><td>Fiche étudiant complète (nom, adresse, date)</td></tr>
+          <tr><td><strong>Exactitude</strong></td><td>Valeurs correctes</td><td>Le n° de téléphone du client est exact</td></tr>
+          <tr><td><strong>Cohérence</strong></td><td>Uniformité entre bases</td><td>Même date de naissance partout</td></tr>
+          <tr><td><strong>Unicité</strong></td><td>Pas de doublons</td><td>Un client = un seul enregistrement</td></tr>
+          <tr><td><strong>Fraîcheur</strong></td><td>Données à jour</td><td>Adresse mise à jour après déménagement</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3 class="lead-h">B · Data Testing — « tester les données comme du code »</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Test</th><th>Rôle</th><th>Exemple SQL/règle</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Nullité</strong></td><td>Aucune valeur importante vide</td><td><code class="inline">email IS NOT NULL</code></td></tr>
+          <tr><td><strong>Unicité</strong></td><td>Valeur censée être unique non répétée</td><td><code class="inline">id_client UNIQUE</code></td></tr>
+          <tr><td><strong>Plage (range)</strong></td><td>Valeurs dans un intervalle autorisé</td><td><code class="inline">0 ≤ age ≤ 120</code></td></tr>
+          <tr><td><strong>Métier</strong></td><td>Règles spécifiques de l'entreprise (après transformation)</td><td>commande validée → paiement existe</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout c-concept"><div class="ttl">🧠 Outils de testing</div><p><strong>Great Expectations</strong> : validation et contrôle de la qualité. <strong>dbt</strong> : transformation + test des données dans les entrepôts. Ils permettent <strong>automatisation</strong> (exécution auto des tests) et <strong>reporting</strong> (rapports de qualité). <strong>Limite :</strong> tester une fois ne suffit pas → les données changent constamment !</p></div>
+
+      <h3 class="lead-h">C · Data Expectations</h3>
+      <div class="callout c-def"><div class="ttl">📌 Une Expectation = une règle permanente sur les données</div><p>Ex : une colonne ne doit pas contenir de nulls ; l'âge entre 0 et 120 ; un identifiant unique. Principe : on <strong>définit</strong> les règles → on les <strong>applique automatiquement</strong> → on obtient un résultat <strong>conforme / non conforme</strong> → validation continue + détection immédiate.</p></div>
+      <div class="code">
+        <div class="head"><span class="dots"><i></i><i></i><i></i></span> great_expectations_exemple.py</div>
+        <pre><span class="k">import</span> pandas <span class="k">as</span> pd
+<span class="k">import</span> great_expectations <span class="k">as</span> gx
+
+df = pd.<span class="f">read_csv</span>(<span class="s">"sales_dirty.csv"</span>)   <span class="c"># chargement du dataset</span>
+gdf = gx.<span class="f">from_pandas</span>(df)              <span class="c"># conversion en objet GE</span>
+
+<span class="c"># Expectation : prix dans un intervalle valide</span>
+result = gdf.<span class="f">expect_column_values_to_be_between</span>(
+    column=<span class="s">"price"</span>, min_value=<span class="n">0</span>, max_value=<span class="n">10000</span>
+)
+<span class="f">print</span>(result[<span class="s">"success"</span>])          <span class="c"># True ou False</span></pre>
+      </div>
+      <div class="callout c-tip"><div class="ttl">💡 Message clé du chapitre</div><p>« On ne teste plus ponctuellement… on définit des <strong>règles permanentes</strong>. » Les Data Expectations transforment les données en <strong>système testable</strong>, garantissent la qualité <strong>en continu</strong> et <strong>automatisent</strong> la validation.</p></div>
+
+      <h3 class="lead-h">D · Data Quality vs Data Observability</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Aspect</th><th>Data Quality</th><th>Data Observability</th></tr></thead>
+        <tbody>
+          <tr><td>Action</td><td>Vérifie les <strong>données</strong></td><td>Surveille le <strong>système</strong></td></tr>
+          <tr><td>Base</td><td>Basée sur des <strong>règles</strong></td><td>Basée sur le <strong>monitoring</strong></td></tr>
+          <tr><td>Détecte</td><td>Erreurs métier (déjà définies)</td><td>Anomalies globales (automatique)</td></tr>
+          <tr><td>Analogie</td><td>Checklist ✅</td><td>Système d'alarme 🚨</td></tr>
+          <tr><td>Nature</td><td>Préventif</td><td>Détectif</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout c-concept"><div class="ttl">🧠 Ce qu'on surveille en Observability</div><p><strong>Volume</strong> (nb de lignes anormal), <strong>Fraîcheur</strong> (données arrivent à temps), <strong>Distribution</strong> (répartition des valeurs), <strong>Lineage</strong> (origine + transformations tout au long du pipeline).</p></div>
+      <div class="callout c-exam"><div class="ttl">⚠️ Très important pour l'examen</div><p>Phrase modèle : « Les deux approches sont <strong>complémentaires</strong> : l'observabilité moderne inclut souvent des contrôles de qualité. » Le piège : la Data Quality ne détecte <strong>que les problèmes déjà définis par des règles</strong> (détection limitée) — d'où le besoin de l'Observability.</p></div>
+
+      <div class="callout c-mistake"><div class="ttl">❌ Erreurs fréquentes</div>
+        <ul>
+          <li>Croire que la Data Quality détecte <strong>toutes</strong> les anomalies → non, seulement celles définies par des règles.</li>
+          <li>Confondre <strong>test ponctuel</strong> et <strong>expectation permanente</strong>.</li>
+          <li>Oublier que <strong>Quality = checklist (préventif)</strong> et <strong>Observability = alarme (détectif)</strong>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TP 3
+         ============================================================ -->
+    <section class="block" id="tp3">
+      <div class="sec-head"><span class="num">TP 3</span><h2>Airbyte + MinIO — Couche Bronze<span class="sub">Centralisation des données dans un Data Lake (Medallion)</span></h2></div>
+      <div class="divider"></div>
+
+      <h3 class="lead-h">1 · Objectif du TP</h3>
+      <p>Ingérer des données depuis plusieurs sources (base PostgreSQL/MySQL <em>et</em> API REST) vers un <strong>data lake MinIO</strong> via <strong>Airbyte</strong>, en les centralisant dans la <strong>couche Bronze</strong> (<code class="inline">bronze/</code>).</p>
+      <div class="callout c-concept"><div class="ttl">🧠 Compétences travaillées</div><p>Configuration source/destination Airbyte, stockage objet S3-compatible (MinIO), synchronisation incrémentale, architecture Medallion en pratique, création d'un connecteur API custom (Connector Builder).</p></div>
+
+      <details class="acc"><summary><span class="qtag">SETUP</span> Installation d'Airbyte avec <code class="inline" style="font-size:.85em">abctl</code> <span class="chev">›</span></summary>
+        <div class="body">
+          <p><strong>Prérequis :</strong> Docker Desktop lancé, <strong>25 Go</strong> de disque libre, <strong>8 Go RAM</strong> (4 Go en <code class="inline">--low-resource-mode</code>), 2 cœurs CPU, macOS/Linux/Windows+WSL2.</p>
+          <div class="code"><div class="head"><span class="dots"><i></i><i></i><i></i></span> install_airbyte.sh</div>
+<pre><span class="c"># 1. Dossier de travail</span>
+mkdir -p ~/airbyte-tp && cd ~/airbyte-tp
+
+<span class="c"># 2. Installer abctl (CLI officiel — via Homebrew sur macOS)</span>
+curl -LsfS https://get.airbyte.com | bash -
+abctl version
+
+<span class="c"># 3. Lancer en local (mode recommandé pour TP)</span>
+abctl local install --low-resource-mode
+
+<span class="c"># 4. Vérifier (UI sur le port 8000, pas 8080 !)</span>
+abctl local status                       <span class="c"># -> Airbyte is running</span>
+curl -s http://localhost:8000/api/v1/health   <span class="c"># -> {"available": true}</span>
+
+<span class="c"># 5. Récupérer / définir les identifiants</span>
+abctl local credentials --email admin@airbyte.local --password admin123</pre></div>
+          <div class="callout c-concept" style="margin-bottom:8px"><div class="ttl">🧠 Détail d'architecture à citer</div><p>Depuis les versions récentes, Airbyte tourne sur <strong>Kubernetes via kind</strong> (Kubernetes-in-Docker) ; <code class="inline">abctl</code> orchestre automatiquement cette infra. Les données persistent dans <code class="inline">~/.airbyte/abctl/data</code>.</p></div>
+          <div class="callout c-mistake" style="margin-bottom:0"><div class="ttl">❌ Piège pratique fréquent</div><p>Airbyte écoute sur <strong>localhost:8000</strong>. Arrêter sans perdre les données = <code class="inline">abctl local uninstall</code> (et <strong>pas</strong> <code class="inline">--persisted</code>, qui supprime tout). Ne ferme pas le terminal pendant l'install (15–30 min).</p></div>
+        </div>
+      </details>
+
+      <h3 class="lead-h">2 · Correction complète & méthodologie</h3>
+      <h4 class="mini-h">Étape A — Préparer la source (PostgreSQL)</h4>
+      <div class="code"><div class="head"><span class="dots"><i></i><i></i><i></i></span> source.sql</div>
+<pre><span class="k">CREATE TABLE</span> users(
+  id <span class="k">SERIAL PRIMARY KEY</span>,
+  name <span class="k">VARCHAR</span>(50),
+  email <span class="k">VARCHAR</span>(50),
+  updated_at <span class="k">TIMESTAMP DEFAULT CURRENT_TIMESTAMP</span>
+);
+<span class="k">INSERT INTO</span> users(name,email) <span class="k">VALUES</span>
+  (<span class="s">'Alice'</span>,<span class="s">'alice@example.com'</span>),
+  (<span class="s">'Bob'</span>,<span class="s">'bob@example.com'</span>);</pre></div>
+      <p><strong>Pourquoi <code class="inline">updated_at</code> ?</strong> C'est le <strong>curseur</strong> qui permet la synchronisation incrémentale : Airbyte compare ce champ pour ne récupérer que les lignes nouvelles/modifiées.</p>
+
+      <h4 class="mini-h">Étape B — Configurer dans Airbyte UI</h4>
+      <ol class="clean">
+        <li><strong>Source</strong> → New Source → PostgreSQL/MySQL → renseigner host, port, database, user, password → Tester & sauvegarder.</li>
+        <li><strong>Destination</strong> → New Destination → S3-compatible (MinIO) → Endpoint <code class="inline">http://localhost:9000</code>, Access Key <code class="inline">minioadmin</code>, Secret <code class="inline">minioadmin</code>, Bucket <code class="inline">bronze/db</code>, Format JSON.</li>
+        <li><strong>Connection</strong> → sélectionner le stream <code class="inline">users</code> → Mode <strong>Incremental</strong>, Destination Sync Mode <strong>Append</strong> → lancer la sync.</li>
+        <li>Ajouter une ligne (Charlie) → relancer la sync incrémentale → vérifier <code class="inline">mc ls local/minio/bronze/db/</code>.</li>
+      </ol>
+
+      <h4 class="mini-h">Étape C — Variante API (Connector Builder)</h4>
+      <p>Dans <strong>Builder</strong> → Create new connector → Base URL <code class="inline">https://jsonplaceholder.typicode.com</code> → stream <code class="inline">users</code>, path <code class="inline">/users</code>, méthode <strong>GET</strong> → Test → on voit le JSON → sauvegarder → continuer vers la destination MinIO.</p>
+
+      <h3 class="lead-h">3 · Réponses aux questions du TP</h3>
+      <div class="callout c-tip"><div class="ttl">💡 Sync complète vs incrémentale</div><p><strong>Complète (Full Refresh)</strong> : Airbyte re-lit et recharge <em>toutes</em> les données à chaque synchronisation. <strong>Incrémentale</strong> : il ne récupère que les lignes <em>nouvelles ou modifiées</em> depuis la dernière sync (via le curseur <code class="inline">updated_at</code>), ce qui économise temps et ressources.</p></div>
+      <div class="callout c-tip"><div class="ttl">💡 Comment Airbyte évite les doublons ?</div><p>Grâce au <strong>curseur incrémental</strong> (champ <code class="inline">updated_at</code> ou clé primaire) : il mémorise la dernière valeur synchronisée et ne réimporte que ce qui est postérieur. En mode <strong>Deduped + History</strong>, il déduplique aussi sur la clé primaire.</p></div>
+
+      <div class="callout c-fire"><div class="ttl">🔥 Ce TP est très susceptible de tomber</div><p>Questions probables : « Que représente la couche Bronze ? », « Différence Full vs Incremental sync ? », « Pourquoi MinIO est-il S3-compatible ? », « Rôle du champ <code class="inline">updated_at</code> ? ». Note : dans ton projet réel, Airbyte a été remplacé par un script <strong>boto3</strong> — sache expliquer que boto3 fait le même travail d'ingestion vers MinIO en Python pur.</p></div>
+    </section>
+
+    <!-- ============================================================
+         TP 4
+         ============================================================ -->
+    <section class="block" id="tp4">
+      <div class="sec-head"><span class="num">TP 4</span><h2>Apache Airflow — Orchestration<span class="sub">DAG, opérateurs, dépendances, pipeline ETL</span></h2></div>
+      <div class="divider"></div>
+
+      <h3 class="lead-h">1 · Objectif du TP</h3>
+      <p>Créer des <strong>DAG Airflow</strong> avec des <code class="inline">BashOperator</code> et <code class="inline">PythonOperator</code>, comprendre leur structure, gérer les <strong>dépendances entre tâches</strong> et construire un pipeline ETL basique.</p>
+      <div class="callout c-def"><div class="ttl">📌 Définition — DAG</div><p><strong>Directed Acyclic Graph</strong> : graphe orienté <strong>sans cycle</strong>. Dans Airflow, il décrit l'enchaînement des tâches d'un workflow. « Sans cycle » = une tâche ne peut pas dépendre d'elle-même (pas de boucle infinie).</p></div>
+
+      <details class="acc"><summary><span class="qtag">SETUP</span> Installation d'Airflow avec Docker Compose <span class="chev">›</span></summary>
+        <div class="body">
+          <div class="code"><div class="head"><span class="dots"><i></i><i></i><i></i></span> install_airflow.sh</div>
+<pre><span class="c"># 1. Dossier + fichier de composition officiel</span>
+mkdir airflow-docker && cd airflow-docker
+curl -LfO 'https://airflow.apache.org/docs/apache-airflow/stable/docker-compose.yaml'
+
+<span class="c"># 2. Dossiers persistants (sinon données perdues au redémarrage !)</span>
+mkdir -p ./dags ./logs ./plugins ./config
+
+<span class="c"># 3. UID utilisateur (évite les "Permission denied" sur Linux/macOS)</span>
+echo -e "AIRFLOW_UID=$(id -u)" > .env
+
+<span class="c"># 4. Lancer le cluster (scheduler + webserver + postgres)</span>
+docker compose up -d            <span class="c"># attendre 30-60s que tout soit "healthy"</span></pre></div>
+          <div class="tbl-wrap" style="margin:8px 0"><table>
+            <thead><tr><th>Dossier</th><th>Rôle</th></tr></thead>
+            <tbody>
+              <tr><td><code class="inline">./dags</code></td><td>Scripts Python du workflow (scanné auto toutes les 5 min)</td></tr>
+              <tr><td><code class="inline">./logs</code></td><td>Historique d'exécution + traces de debug</td></tr>
+              <tr><td><code class="inline">./plugins</code></td><td>Opérateurs, hooks, macros personnalisés</td></tr>
+            </tbody>
+          </table></div>
+          <p><strong>Accès :</strong> <code class="inline">http://localhost:8080</code> · identifiants par défaut <code class="inline">airflow / airflow</code>.</p>
+          <div class="callout c-fire" style="margin-bottom:8px"><div class="ttl">🔥 Le piège de port qui revient en TP (et possiblement en examen)</div><p>Airflow et Spark écoutent <strong>tous deux sur 8080</strong>, et Airbyte sur 8000. Si tu lances Airflow alors qu'un autre service occupe 8080, change le mapping dans <code class="inline">docker-compose.yaml</code> : <code class="inline">"8181:8080"</code>. Règle d'or : <strong>gauche = port navigateur (modifiable), droite = port interne du conteneur (toujours 8080)</strong>.</p></div>
+          <div class="callout c-tip" style="margin-bottom:0"><div class="ttl">💡 Bonne pratique pédagogique</div><p>Ajoute <code class="inline">AIRFLOW_CORE_LOAD_EXAMPLES=False</code> dans <code class="inline">.env</code> pour masquer les DAGs d'exemple et alléger l'interface.</p></div>
+        </div>
+      </details>
+
+      <h3 class="lead-h">2 · Correction — comprendre la structure</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Paramètre du DAG</th><th>Rôle</th></tr></thead>
+        <tbody>
+          <tr><td><code class="inline">dag_id</code> (1er arg)</td><td>Nom unique du DAG dans le projet</td></tr>
+          <tr><td><code class="inline">default_args</code></td><td>Arguments par défaut des opérateurs (owner, retries…)</td></tr>
+          <tr><td><code class="inline">schedule_interval</code></td><td>Intervalle entre exécutions (<code class="inline">None</code> = manuel, <code class="inline">timedelta(days=1)</code> = quotidien)</td></tr>
+          <tr><td><code class="inline">start_date</code></td><td>Date de début du DAG</td></tr>
+          <tr><td><code class="inline">catchup</code></td><td>Rattraper les exécutions manquées (<code class="inline">False</code> recommandé)</td></tr>
+          <tr><td><code class="inline">retries</code> / <code class="inline">retry_delay</code></td><td>Nb de reprises en cas d'échec + délai</td></tr>
+        </tbody>
+      </table></div>
+
+      <h4 class="mini-h">Les dépendances — l'opérateur <code class="inline">&gt;&gt;</code></h4>
+      <div class="code"><div class="head"><span class="dots"><i></i><i></i><i></i></span> dependances.py</div>
+<pre>t1 >> t2              <span class="c"># t2 après t1</span>
+t1 >> t2 >> t3        <span class="c"># séquentiel</span>
+t1 >> [t2, t3]        <span class="c"># t2 ET t3 en parallèle après t1</span>
+[t2, t3] >> t4        <span class="c"># t4 après que t2 ET t3 soient finies</span></pre></div>
+      <div class="callout c-exam"><div class="ttl">⚠️ Très important pour l'examen</div><p>Sache <strong>lire et écrire</strong> les dépendances <code class="inline">&gt;&gt;</code>. Question type : « Dessinez le graphe de <code class="inline">t1 &gt;&gt; [t2, t3] &gt;&gt; t4</code> » → t1 puis t2/t3 en parallèle, puis t4 quand les deux sont finies.</p></div>
+
+      <h4 class="mini-h">Exercice 2 — Pipeline ETL (corrigé commenté)</h4>
+      <div class="code"><div class="head"><span class="dots"><i></i><i></i><i></i></span> etl_simple.py</div>
+<pre><span class="k">from</span> airflow <span class="k">import</span> DAG
+<span class="k">from</span> airflow.operators.python <span class="k">import</span> PythonOperator
+<span class="k">from</span> airflow.operators.bash <span class="k">import</span> BashOperator
+
+<span class="k">def</span> <span class="f">transformer_donnees</span>():
+    df = pd.<span class="f">read_csv</span>(<span class="s">'.../ventes.csv'</span>)
+    df[<span class="s">'montant_total'</span>] = df[<span class="s">'quantite'</span>] * df[<span class="s">'prix_unitaire'</span>]   <span class="c"># T</span>
+    resultat = df.<span class="f">groupby</span>(<span class="s">'produit'</span>).<span class="f">agg</span>(...)              <span class="c"># agrégation</span>
+    json.<span class="f">dump</span>(resultat.<span class="f">to_dict</span>(orient=<span class="s">'records'</span>), f)      <span class="c"># L</span>
+
+<span class="c"># Ordre : créer dossier -> extraire (CSV) -> transformer (JSON)</span>
+creer_dossier >> extraire >> transformer</pre></div>
+      <p><strong>Lecture ETL du DAG :</strong> <code class="inline">creer_donnees</code> = <strong>Extract</strong> (génère le CSV), le calcul <code class="inline">montant_total</code> + <code class="inline">groupby</code> = <strong>Transform</strong>, l'écriture JSON = <strong>Load</strong>. Le <code class="inline">BashOperator</code> crée le dossier, les <code class="inline">PythonOperator</code> font le traitement.</p>
+
+      <h3 class="lead-h">3 · Troubleshooting (souvent demandé)</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Problème</th><th>Diagnostic / commande</th></tr></thead>
+        <tbody>
+          <tr><td>Le DAG n'apparaît pas</td><td><code class="inline">python -m py_compile dag.py</code> (vérifier syntaxe) + <code class="inline">docker compose logs scheduler</code></td></tr>
+          <tr><td>La tâche échoue</td><td><code class="inline">docker compose logs webserver</code> + tester en <code class="inline">bash</code> dans le conteneur</td></tr>
+          <tr><td>Module manquant</td><td><code class="inline">docker compose exec webserver pip install pandas</code></td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="callout c-fire"><div class="ttl">🔥 Questions probables</div><p>« Que signifie DAG et pourquoi acyclique ? », « Différence BashOperator vs PythonOperator ? », « À quoi sert <code class="inline">catchup=False</code> ? », « Dessinez les dépendances ». <strong>Lien examen :</strong> Airflow est l'outil d'<strong>orchestration</strong> qui automatise les pipelines ETL du Ch.4 — fais le lien explicitement.</p></div>
+    </section>
+
+    <!-- ============================================================
+         TP 5
+         ============================================================ -->
+    <section class="block" id="tp5">
+      <div class="sec-head"><span class="num">TP 5</span><h2>ETL/ELT & Snowflake<span class="sub">PostgreSQL → Python → Data Warehouse → KPI</span></h2></div>
+      <div class="divider"></div>
+
+      <h3 class="lead-h">1 · Objectif & architecture</h3>
+      <div class="flow">
+        <div class="node"><b>PostgreSQL</b><small>OLTP (source)</small></div>
+        <div class="arrow">→</div>
+        <div class="node"><b>Python</b><small>ETL</small></div>
+        <div class="arrow">→</div>
+        <div class="node gold"><b>Snowflake</b><small>DWH (OLAP)</small></div>
+        <div class="arrow">→</div>
+        <div class="node"><b>SQL</b><small>KPI / BI</small></div>
+      </div>
+      <p>Contexte : une entreprise e-commerce analyse ses ventes (tables <code class="inline">orders</code>, <code class="inline">customers</code>, <code class="inline">products</code>).</p>
+
+      <h3 class="lead-h">2 · Correction — les 3 phases ETL</h3>
+      <h4 class="mini-h">Extract</h4>
+      <div class="code"><div class="head"><span class="dots"><i></i><i></i><i></i></span> extract.py</div>
+<pre>conn = psycopg2.<span class="f">connect</span>(dbname=<span class="s">"ecommerce"</span>, user=<span class="s">"postgres"</span>,
+                        password=<span class="s">"postgres"</span>, host=<span class="s">"localhost"</span>, port=<span class="s">"5432"</span>)
+orders    = pd.<span class="f">read_sql</span>(<span class="s">"SELECT * FROM orders"</span>, conn)
+customers = pd.<span class="f">read_sql</span>(<span class="s">"SELECT * FROM customers"</span>, conn)
+products  = pd.<span class="f">read_sql</span>(<span class="s">"SELECT * FROM products"</span>, conn)</pre></div>
+
+      <h4 class="mini-h">Transform — le calcul clé demandé</h4>
+      <div class="code"><div class="head"><span class="dots"><i></i><i></i><i></i></span> transform.py</div>
+<pre>orders = orders.<span class="f">dropna</span>()                              <span class="c"># nettoyage des nulls</span>
+orders[<span class="s">'order_date'</span>] = pd.<span class="f">to_datetime</span>(orders[<span class="s">'order_date'</span>])  <span class="c"># standardisation</span>
+df = orders.<span class="f">merge</span>(customers, on=<span class="s">"customer_id"</span>)        <span class="c"># enrichissement</span>
+df = df.<span class="f">merge</span>(products,  on=<span class="s">"product_id"</span>)
+
+<span class="c"># >>> Réponse au "à compléter" du TP :</span>
+df[<span class="s">'revenue'</span>] = df[<span class="s">'quantity'</span>] * df[<span class="s">'price'</span>]      <span class="c"># chiffre d'affaires</span></pre></div>
+      <div class="callout c-tip"><div class="ttl">💡 Rôle de chaque transformation (réponse attendue)</div>
+        <ul>
+          <li><code class="inline">dropna()</code> → supprime les lignes incomplètes (nettoyage).</li>
+          <li><code class="inline">to_datetime()</code> → uniformise le format des dates (standardisation).</li>
+          <li><code class="inline">merge()</code> → joint les tables pour enrichir (enrichissement).</li>
+          <li><code class="inline">revenue = quantity * price</code> → nouvelle variable métier (calcul de KPI).</li>
+        </ul>
+      </div>
+
+      <h3 class="lead-h">3 · Réflexion (questions ouvertes du TP)</h3>
+      <div class="callout c-concept"><div class="ttl">🧠 « Faut-il toujours supprimer les lignes nulles ? »</div><p><strong>Non.</strong> <code class="inline">dropna()</code> est simple mais <strong>perd de l'information</strong>. Alternatives : <strong>imputation</strong> (remplacer par moyenne/médiane/valeur par défaut), <strong>flagging</strong> (marquer la ligne), ou traitement métier (une commande sans date peut être récupérable). Dans un contexte réel, supprimer en masse peut <strong>biaiser les analyses</strong>.</p></div>
+      <div class="callout c-tip"><div class="ttl">💡 Validation des données (à vérifier)</div><p>Aucune valeur nulle dans le dataset final · <code class="inline">revenue ≥ 0</code> · dates bien converties. Analyses demandées : CA total, CA par client, produit le plus vendu, ville avec le plus de ventes (<code class="inline">groupby</code> + <code class="inline">agg</code>).</p></div>
+
+      <div class="callout c-fire"><div class="ttl">🔥 Lien examen</div><p>Ce TP est l'<strong>application directe du Ch.4</strong> : PostgreSQL = OLTP, Snowflake = OLAP/DWH, et le pipeline illustre ETL <em>vs</em> ELT (la remarque finale du TP mentionne qu'en industrie l'extraction est <strong>automatisée avec Airbyte</strong>). Question probable : « Expliquez les 3 phases ETL sur ce pipeline » ou « Complétez le calcul du <code class="inline">revenue</code> ».</p></div>
+    </section>
+
+    <!-- ============================================================
+         TP 6
+         ============================================================ -->
+    <section class="block" id="tp6">
+      <div class="sec-head"><span class="num">TP 6</span><h2>Data Quality & Observability — Great Expectations<span class="sub">Tests automatiques, anomalies, mini-monitoring</span></h2></div>
+      <div class="divider"></div>
+
+      <h3 class="lead-h">1 · Objectif & contexte</h3>
+      <p>Vous êtes Data Engineer : un <strong>dashboard de revenus est devenu incohérent</strong>. Mission : identifier les anomalies, mettre en place des <strong>tests automatiques</strong> (Great Expectations) et <strong>surveiller</strong> les données dans le temps (Observability).</p>
+
+      <h3 class="lead-h">2 · Correction par parties</h3>
+      <h4 class="mini-h">Partie 1 — Analyse exploratoire</h4>
+      <p>Charger <code class="inline">sales_dirty.csv</code> et identifier : <strong>valeurs nulles</strong> (<code class="inline">df.isnull().sum()</code>), <strong>doublons</strong> (<code class="inline">df.duplicated().sum()</code>), <strong>valeurs aberrantes</strong> (<code class="inline">df.describe()</code>).</p>
+
+      <h4 class="mini-h">Partie 2 — Expectations à créer</h4>
+      <div class="code"><div class="head"><span class="dots"><i></i><i></i><i></i></span> expectations</div>
+<pre>price    > <span class="n">0</span>
+quantity > <span class="n">0</span>
+revenue  = price * quantity
+customer_id  <span class="k">NOT NULL</span></pre></div>
+      <p>Init : <code class="inline">great_expectations init</code> · Validation : <code class="inline">great_expectations checkpoint run my_checkpoint</code> → analyser le rapport HTML.</p>
+
+      <h4 class="mini-h">Parties 4 & 5 — Observability & détection d'anomalies</h4>
+      <div class="code"><div class="head"><span class="dots"><i></i><i></i><i></i></span> anomaly_detection.py</div>
+<pre>daily = df.<span class="f">groupby</span>(<span class="s">"order_date"</span>)[<span class="s">"revenue"</span>].<span class="f">sum</span>()   <span class="c"># revenu / jour</span>
+daily.<span class="f">plot</span>()                                       <span class="c"># visualiser les pics</span>
+
+<span class="c"># Seuil statistique : moyenne + 3 écarts-types (règle des 3 sigma)</span>
+threshold = daily.<span class="f">mean</span>() + <span class="n">3</span> * daily.<span class="f">std</span>()
+anomalies = daily[daily > threshold]</pre></div>
+      <div class="callout c-concept"><div class="ttl">🧠 Pourquoi moyenne + 3σ ?</div><p>En statistique, ~99,7% des valeurs d'une distribution normale sont dans <strong>μ ± 3σ</strong>. Tout point au-delà est statistiquement <strong>anormal</strong> → c'est une anomalie probable (ici un pic de revenu suspect, comme les commandes dupliquées du Ch.5).</p></div>
+
+      <h3 class="lead-h">3 · Discussion (questions du TP)</h3>
+      <div class="callout c-tip"><div class="ttl">💡 Test vs Monitoring</div><p>Un <strong>test</strong> (GE) vérifie une <strong>règle connue</strong> à un instant T (price &gt; 0). Le <strong>monitoring</strong> surveille en continu le <strong>comportement global</strong> (volume, fraîcheur, distribution) et détecte des anomalies <strong>non prévues</strong> par une règle.</p></div>
+      <div class="callout c-mistake"><div class="ttl">❌ « Quelle anomalie n'a pas été détectée par les tests ? »</div><p>Une anomalie qui <strong>respecte toutes les règles</strong> mais reste suspecte : ex. un revenu individuellement valide (<code class="inline">price&gt;0</code>, <code class="inline">revenue=price*qty</code>) mais qui crée un <strong>pic global anormal</strong> (volume doublé). Les tests par règle ne la voient pas → seul le monitoring/observability la détecte. <strong>C'est exactement l'histoire des +300% du Ch.5.</strong></p></div>
+
+      <div class="callout c-fire"><div class="ttl">🔥 Ce TP relie tout le Ch.5</div><p>GE = Data Testing/Expectations · le monitoring quotidien = Data Observability · les 3σ = détection d'anomalies. Si une question « cas pratique » tombe, c'est très probablement ce scénario e-commerce.</p></div>
+    </section>
+
+    <!-- ============================================================
+         TP ENV — SPARK
+         ============================================================ -->
+    <section class="block" id="tpspark">
+      <div class="sec-head"><span class="num">ENV</span><h2>Apache Spark — Environnement<span class="sub">Moteur de traitement distribué pour le Big Data</span></h2></div>
+      <div class="divider"></div>
+
+      <h3 class="lead-h">1 · Objectif &amp; concepts</h3>
+      <div class="callout c-def"><div class="ttl">📌 Définition — Apache Spark</div><p>Moteur de traitement de données <strong>distribué, rapide et généraliste</strong>, capable de traiter de grands volumes <strong>en mémoire</strong> (et sur disque) pour la transformation, l'analyse et le machine learning.</p></div>
+      <div class="callout c-def"><div class="ttl">📌 Définition — Docker</div><p>Plateforme qui permet de créer, déployer et exécuter des applications dans des <strong>conteneurs légers et portables</strong>, isolant l'application et ses dépendances du système hôte. C'est le socle commun à tous tes TP (Airbyte, Airflow, Spark, MinIO).</p></div>
+
+      <h3 class="lead-h">2 · Installation (corrigé)</h3>
+      <p><strong>Version recommandée :</strong> Spark <strong>3.5.0</strong> avec Hadoop <strong>3.3</strong> — stable, moderne, compatible PySpark, MinIO (S3) et Airflow.</p>
+      <div class="code"><div class="head"><span class="dots"><i></i><i></i><i></i></span> install_spark.sh</div>
+<pre>docker --version                         <span class="c"># vérifier Docker</span>
+
+<span class="c"># Récupérer les images Master / Worker</span>
+docker pull bde2020/spark-master:3.3.0-hadoop3.3
+docker pull bde2020/spark-worker:3.3.0-hadoop3.3
+
+<span class="c"># Lancer un Worker connecté au Master</span>
+docker run -d --name spark-worker \
+  --link spark-master:spark-master bde2020/spark-worker:3.5.0-hadoop3.3
+
+<span class="c"># Entrer dans le conteneur Master puis lancer PySpark</span>
+docker exec -it spark-master bash
+pyspark --master spark://spark-master:7077</pre></div>
+      <p><strong>Vérification :</strong> interface du Master sur <code class="inline">http://localhost:8080</code> (état du cluster) · <code class="inline">docker ps</code> pour lister les conteneurs. En cas de souci : <code class="inline">ls /spark/bin</code> puis lancer avec le chemin complet <code class="inline">/spark/bin/pyspark --master spark://spark-master:7077</code>.</p>
+
+      <div class="callout c-concept"><div class="ttl">🧠 Pourquoi Spark se relie au reste du module</div><p>Spark inclut les <strong>connecteurs S3A</strong> (<code class="inline">spark.hadoop.fs.s3a.*</code>) pour lire/écrire directement dans <strong>MinIO</strong> (S3-compatible, vu au TP3). Il s'intègre aussi à <strong>Airflow</strong> pour orchestrer des jobs de transformation distribués. Spark = le « T » (Transform) à grande échelle dans un pipeline ETL/ELT.</p></div>
+
+      <h3 class="lead-h">3 · Ports à mémoriser (récap de tout l'environnement)</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Service</th><th>Port (UI)</th><th>Rôle dans le pipeline</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Airbyte</strong></td><td><code class="inline">8000</code></td><td>Ingestion (Extract/Load)</td></tr>
+          <tr><td><strong>Airflow</strong></td><td><code class="inline">8080</code></td><td>Orchestration</td></tr>
+          <tr><td><strong>Spark Master</strong></td><td><code class="inline">8080</code> · jobs <code class="inline">7077</code></td><td>Transformation distribuée</td></tr>
+          <tr><td><strong>MinIO</strong></td><td><code class="inline">9000</code></td><td>Data Lake (couche Bronze)</td></tr>
+          <tr><td><strong>PostgreSQL</strong></td><td><code class="inline">5432</code></td><td>Source OLTP</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout c-fire"><div class="ttl">🔥 Le point qui peut faire la différence</div><p>Airflow <strong>et</strong> Spark Master réclament tous les deux le port <strong>8080</strong> → conflit garanti si lancés ensemble. Solution : remapper l'un des deux dans son <code class="inline">docker-compose</code>/<code class="inline">docker run</code>. Savoir l'expliquer montre que tu as compris l'orchestration d'un vrai environnement de données.</p></div>
+    </section>
+
+    <!-- ============================================================
+         EXAM — QCM
+         ============================================================ -->
+    <section class="block" id="exam-qcm">
+      <div class="sec-head"><span class="num">QCM</span><h2>QCM corrigés<span class="sub">Clique sur une réponse pour voir la correction</span></h2></div>
+      <div class="divider"></div>
+      <p>Questions à choix unique. Les explications apparaissent automatiquement.</p>
+
+      <div class="quiz" data-correct="2">
+        <div class="q"><span class="qn">Q1</span> Quelle est la première étape de tout pipeline de données ?</div>
+        <div class="opt">La transformation</div>
+        <div class="opt">Le stockage en data warehouse</div>
+        <div class="opt">L'ingestion</div>
+        <div class="opt">La visualisation BI</div>
+        <div class="explain"><b>Réponse : C.</b> L'ingestion (collecte/import/transfert depuis les sources) est explicitement la première étape de tout pipeline.</div>
+      </div>
+
+      <div class="quiz" data-correct="1">
+        <div class="q"><span class="qn">Q2</span> Dans l'approche ELT, l'ordre des opérations est :</div>
+        <div class="opt">Extract → Transform → Load</div>
+        <div class="opt">Extract → Load → Transform</div>
+        <div class="opt">Load → Extract → Transform</div>
+        <div class="opt">Transform → Extract → Load</div>
+        <div class="explain"><b>Réponse : B.</b> ELT = on charge d'abord dans la cible, puis on transforme dedans (scalable, big data). ETL transforme avant de charger.</div>
+      </div>
+
+      <div class="quiz" data-correct="3">
+        <div class="q"><span class="qn">Q3</span> Quel outil est aujourd'hui considéré comme dépassé pour l'ingestion ?</div>
+        <div class="opt">Airbyte</div>
+        <div class="opt">Apache Kafka</div>
+        <div class="opt">Apache NiFi</div>
+        <div class="opt">Apache Sqoop</div>
+        <div class="explain"><b>Réponse : D.</b> Sqoop est limité aux bases relationnelles, peu extensible, inadapté aux sources modernes (API/SaaS) → dépassé malgré son rôle historique.</div>
+      </div>
+
+      <div class="quiz" data-correct="0">
+        <div class="q"><span class="qn">Q4</span> Dans Kafka, qu'est-ce qu'un <em>offset</em> ?</div>
+        <div class="opt">Un ID incrémental unique d'un message dans une partition</div>
+        <div class="opt">Le nom d'un topic</div>
+        <div class="opt">Un serveur Kafka</div>
+        <div class="opt">Une requête SQL sur un topic</div>
+        <div class="explain"><b>Réponse : A.</b> Chaque message d'une partition reçoit un offset incrémental unique ; l'ordre est garanti par partition. (Le serveur = broker, pas l'offset.)</div>
+      </div>
+
+      <div class="quiz" data-correct="2">
+        <div class="q"><span class="qn">Q5</span> Quelle est la principale faiblesse d'un Data Lake mal géré ?</div>
+        <div class="opt">Il coûte trop cher</div>
+        <div class="opt">Il n'accepte que du structuré</div>
+        <div class="opt">Il devient un « data swamp »</div>
+        <div class="opt">Il ne scale pas</div>
+        <div class="explain"><b>Réponse : C.</b> Un lake sans gouvernance devient un marécage de données — données non cataloguées, perte de confiance.</div>
+      </div>
+
+      <div class="quiz" data-correct="1">
+        <div class="q"><span class="qn">Q6</span> OLAP est optimisé pour :</div>
+        <div class="opt">Les transactions rapides en écriture</div>
+        <div class="opt">L'analyse en lecture de millions de lignes</div>
+        <div class="opt">Les insertions quotidiennes</div>
+        <div class="opt">Le stockage brut non structuré</div>
+        <div class="explain"><b>Réponse : B.</b> OLAP = analyse (lecture, agrégations, requêtes complexes). OLTP = transactions/écritures quotidiennes.</div>
+      </div>
+
+      <div class="quiz" data-correct="3">
+        <div class="q"><span class="qn">Q7</span> Un test de plage (range) en Data Testing vérifie :</div>
+        <div class="opt">Qu'une valeur n'est pas nulle</div>
+        <div class="opt">Qu'une valeur est unique</div>
+        <div class="opt">Une règle métier après transformation</div>
+        <div class="opt">Que la valeur reste dans un intervalle (ex. 0 ≤ age ≤ 120)</div>
+        <div class="explain"><b>Réponse : D.</b> Le test de plage borne les valeurs autorisées. Nullité / Unicité / Métier sont d'autres types de tests.</div>
+      </div>
+
+      <div class="quiz" data-correct="0">
+        <div class="q"><span class="qn">Q8</span> Data Quality vs Data Observability — laquelle est « basée sur des règles » ?</div>
+        <div class="opt">Data Quality (préventif, checklist)</div>
+        <div class="opt">Data Observability (détectif, alarme)</div>
+        <div class="opt">Les deux de façon identique</div>
+        <div class="opt">Aucune des deux</div>
+        <div class="explain"><b>Réponse : A.</b> Quality = règles, préventif, checklist, détection <em>limitée</em> aux règles définies. Observability = monitoring, détectif, alarme.</div>
+      </div>
+
+      <div class="quiz" data-correct="2">
+        <div class="q"><span class="qn">Q9</span> Dans la couche Medallion, où commence la transformation des données ?</div>
+        <div class="opt">Dès la couche Bronze</div>
+        <div class="opt">Jamais, les données restent brutes</div>
+        <div class="opt">À partir de la couche Silver</div>
+        <div class="opt">Uniquement en couche Gold</div>
+        <div class="explain"><b>Réponse : C.</b> Bronze = brut, Silver = nettoyé/dédupliqué (début de transformation), Gold = agrégé/KPI.</div>
+      </div>
+
+      <div class="quiz" data-correct="1">
+        <div class="q"><span class="qn">Q10</span> Dans Airflow, <code class="inline" style="font-size:.85em">t1 &gt;&gt; [t2, t3] &gt;&gt; t4</code> signifie :</div>
+        <div class="opt">t2, t3, t4 s'exécutent tous en même temps</div>
+        <div class="opt">t1, puis t2/t3 en parallèle, puis t4 quand les deux sont finies</div>
+        <div class="opt">t4 puis t2/t3 puis t1</div>
+        <div class="opt">t1 et t4 en parallèle</div>
+        <div class="explain"><b>Réponse : B.</b> Le crochet = parallélisme ; t4 attend que t2 ET t3 soient terminées.</div>
+      </div>
+
+      <div class="quiz" data-correct="2">
+        <div class="q"><span class="qn">Q11</span> Sur quel port l'interface web d'Airbyte (installé via <code class="inline" style="font-size:.85em">abctl</code>) est-elle accessible ?</div>
+        <div class="opt">8080</div>
+        <div class="opt">9000</div>
+        <div class="opt">8000</div>
+        <div class="opt">5432</div>
+        <div class="explain"><b>Réponse : C.</b> Airbyte = <code class="inline">localhost:8000</code>. Airflow = 8080, MinIO = 9000, PostgreSQL = 5432. Le conflit classique concerne Airflow et Spark Master (tous deux 8080).</div>
+      </div>
+
+      <div class="quiz" data-correct="0">
+        <div class="q"><span class="qn">Q12</span> Qu'est-ce qui permet à Spark d'accéder directement aux données de MinIO ?</div>
+        <div class="opt">Les connecteurs S3A (spark.hadoop.fs.s3a.*)</div>
+        <div class="opt">Le protocole JDBC</div>
+        <div class="opt">Un BashOperator Airflow</div>
+        <div class="opt">Le port 7077</div>
+        <div class="explain"><b>Réponse : A.</b> MinIO est S3-compatible ; Spark utilise les connecteurs <strong>S3A</strong> pour lire/écrire dedans. (JDBC = bases relationnelles ; 7077 = port des jobs Spark.)</div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         EXAM — THEORY
+         ============================================================ -->
+    <section class="block" id="exam-theory">
+      <div class="sec-head"><span class="num">Q/R</span><h2>Questions de cours — réponses modèles<span class="sub">Structure exacte attendue à l'examen</span></h2></div>
+      <div class="divider"></div>
+
+      <details class="acc"><summary><span class="qtag">DÉF</span> Définissez l'ingestion et citez ses 3 types <span class="chev">›</span></summary>
+        <div class="body"><p>L'ingestion est le processus de collecte, import et transfert de données des sources vers un système cible — <strong>première étape de tout pipeline</strong>. Trois types : <strong>batch</strong> (par lots, intervalles réguliers, analyse historique), <strong>streaming</strong> (temps réel dès la génération, flux continus), <strong>basée sur événements</strong> (uniquement à la survenue d'un événement, optimise les ressources).</p></div>
+      </details>
+
+      <details class="acc"><summary><span class="qtag">COMP</span> Comparez ETL et ELT et indiquez quand utiliser chacun <span class="chev">›</span></summary>
+        <div class="body"><p><strong>ETL</strong> : transformation <em>avant</em> chargement → plus de contrôle, idéal données sensibles et transformations complexes. <strong>ELT</strong> : chargement puis transformation <em>dans</em> le warehouse → plus scalable, idéal big data et rapidité. Mot-clé : <strong>l'ordre de la transformation</strong>.</p></div>
+      </details>
+
+      <details class="acc"><summary><span class="qtag">ARCH</span> Expliquez l'architecture Kafka <span class="chev">›</span></summary>
+        <div class="body"><p><strong>Producer</strong> écrit dans un <strong>Topic</strong> (flux append-only, divisé en <strong>Partitions</strong> ordonnées par <strong>Offset</strong>), hébergé sur des <strong>Brokers</strong> ; le <strong>Consumer</strong> lit (modèle pull). Règle : même clé → même partition ; ordre garanti par partition. Atouts : haut débit, scalabilité horizontale, tolérance aux pannes (réplication), découplage producteurs/consommateurs.</p></div>
+      </details>
+
+      <details class="acc"><summary><span class="qtag">DIFF</span> Data Lake vs Data Warehouse <span class="chev">›</span></summary>
+        <div class="body"><p><strong>Data Warehouse</strong> : données structurées, nettoyées, schéma étoile/flocon, ETL, forte gouvernance, perf SQL — prêtes à l'analyse mais coûteux et rigide. <strong>Data Lake</strong> : tout format (structuré/semi/non), stockage massif bas coût, très scalable, idéal ML — mais risque de data swamp et perf SQL moindre.</p></div>
+      </details>
+
+      <details class="acc"><summary><span class="qtag">DÉF</span> Citez les dimensions de la qualité des données <span class="chev">›</span></summary>
+        <div class="body"><p><strong>Complétude</strong> (pas de manquant), <strong>Exactitude</strong> (valeurs correctes), <strong>Cohérence</strong> (uniformité), <strong>Unicité</strong> (pas de doublons), <strong>Fraîcheur</strong> (à jour). Mnémotechnique : « <strong>C-E-C-U-F</strong> ».</p></div>
+      </details>
+
+      <details class="acc"><summary><span class="qtag">EXPL</span> Pourquoi un test ponctuel ne suffit-il pas ? <span class="chev">›</span></summary>
+        <div class="body"><p>Parce que les <strong>données changent constamment</strong>. Il faut des <strong>Expectations</strong> : règles permanentes appliquées automatiquement à chaque nouvelle donnée → validation continue et détection immédiate. C'est le passage du test ponctuel à la qualité <em>en continu</em>, complété par l'<strong>Observability</strong> pour les anomalies non prévues par règle.</p></div>
+      </details>
+
+      <details class="acc"><summary><span class="qtag">DÉF</span> Qu'est-ce qu'un DAG et pourquoi « acyclique » ? <span class="chev">›</span></summary>
+        <div class="body"><p>Un DAG (Directed Acyclic Graph) décrit l'enchaînement des tâches d'un workflow Airflow. <strong>Acyclique</strong> = sans boucle : une tâche ne peut pas, directement ou indirectement, dépendre d'elle-même, ce qui garantit une exécution finie et déterministe.</p></div>
+      </details>
+    </section>
+
+    <!-- ============================================================
+         EXAM — EXOS
+         ============================================================ -->
+    <section class="block" id="exam-exos">
+      <div class="sec-head"><span class="num">EXO</span><h2>Exercices résolus<span class="sub">Méthodologie pas-à-pas</span></h2></div>
+      <div class="divider"></div>
+
+      <div class="card">
+        <h4 class="mini-h" style="margin-top:0">Exercice 1 — Calcul du chiffre d'affaires (TP5)</h4>
+        <p><strong>Énoncé :</strong> compléter le calcul du revenue et identifier les lignes supprimées.</p>
+        <p><strong>Solution :</strong></p>
+        <ol class="clean">
+          <li><code class="inline">avant = len(orders)</code> avant nettoyage.</li>
+          <li><code class="inline">orders = orders.dropna()</code> puis <code class="inline">supprimees = avant - len(orders)</code>.</li>
+          <li><code class="inline">df['revenue'] = df['quantity'] * df['price']</code>.</li>
+          <li>Vérifier : <code class="inline">assert (df['revenue'] >= 0).all()</code>.</li>
+        </ol>
+        <div class="callout c-tip" style="margin-bottom:0"><div class="ttl">💡 Astuce examen</div><p>Toujours justifier <em>chaque</em> transformation par sa catégorie ETL (nettoyage / standardisation / enrichissement / KPI) — c'est ce qui rapporte les points.</p></div>
+      </div>
+
+      <div class="card">
+        <h4 class="mini-h" style="margin-top:0">Exercice 2 — Détection d'anomalies (TP6)</h4>
+        <p><strong>Énoncé :</strong> détecter les jours au revenu anormal.</p>
+        <ol class="clean">
+          <li>Agréger : <code class="inline">daily = df.groupby("order_date")["revenue"].sum()</code>.</li>
+          <li>Seuil 3σ : <code class="inline">seuil = daily.mean() + 3*daily.std()</code>.</li>
+          <li>Anomalies : <code class="inline">daily[daily > seuil]</code>.</li>
+          <li><strong>Interpréter :</strong> un pic peut venir de commandes dupliquées (rappel histoire des +300%).</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h4 class="mini-h" style="margin-top:0">Exercice 3 — Schéma de DAG Airflow</h4>
+        <p><strong>Énoncé :</strong> écrire les dépendances d'un pipeline : créer dossier → (extraire ET valider config) en parallèle → transformer.</p>
+        <div class="code" style="margin:8px 0 0"><div class="head"><span class="dots"><i></i><i></i><i></i></span> solution.py</div>
+<pre>creer_dossier >> [extraire, valider_config] >> transformer</pre></div>
+      </div>
+
+      <div class="card" style="margin-bottom:0">
+        <h4 class="mini-h" style="margin-top:0">Exercice 4 — Cas d'étude (synthèse transversale)</h4>
+        <p><strong>Énoncé :</strong> une entreprise veut un système temps réel de détection de fraude bancaire. Proposez une architecture.</p>
+        <p><strong>Réponse modèle :</strong> <strong>Ingestion streaming</strong> (Kafka, topic <code class="inline">transactions</code> partitionné par compte) → traitement temps réel → stockage <strong>Bronze</strong> (lake) puis <strong>Silver</strong> (nettoyé) → <strong>Observability</strong> + règles GE (montant &gt; seuil, fréquence anormale via 3σ) → alerte. Justifier : le streaming et l'event-driven sont « idéaux pour la détection de fraude/anomalies » (Ch.3), et l'observability détecte ce que les règles ratent (Ch.5).</p>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         CHEATSHEET
+         ============================================================ -->
+    <section class="block" id="cheatsheet">
+      <div class="sec-head"><span class="num">🚀</span><h2>Cheatsheet finale<span class="sub">Révision express — 5 minutes avant l'examen</span></h2></div>
+      <div class="divider"></div>
+
+      <div class="cheat-grid">
+        <div class="cheat-card">
+          <h5>🔌 Ingestion (Ch.3)</h5>
+          <ul>
+            <li>Ingestion <b>= 1ère étape</b></li>
+            <li>Batch <b>= lots/intervalles</b></li>
+            <li>Streaming <b>= temps réel</b></li>
+            <li>ETL <b>= T avant L</b></li>
+            <li>ELT <b>= T après L</b></li>
+            <li>Sqoop <b>= dépassé</b></li>
+            <li>Airbyte <b>= ELT moderne</b></li>
+          </ul>
+        </div>
+        <div class="cheat-card">
+          <h5>📡 Kafka</h5>
+          <ul>
+            <li>Producer <b>écrit</b></li>
+            <li>Consumer <b>lit (pull)</b></li>
+            <li>Topic <b>= append-only</b></li>
+            <li>Partition <b>= ordre</b></li>
+            <li>Offset <b>= ID unique</b></li>
+            <li>Même clé <b>= même partition</b></li>
+            <li>NiFi <b>= transform/routing</b></li>
+          </ul>
+        </div>
+        <div class="cheat-card">
+          <h5>🏛️ Stockage (Ch.4)</h5>
+          <ul>
+            <li>Lake <b>= brut/massif</b></li>
+            <li>Warehouse <b>= structuré/BI</b></li>
+            <li>OLTP <b>= écriture</b></li>
+            <li>OLAP <b>= lecture/analyse</b></li>
+            <li>Full load <b>= tout</b></li>
+            <li>Incremental <b>= le nouveau</b></li>
+            <li>Data Mart <b>= par métier</b></li>
+          </ul>
+        </div>
+        <div class="cheat-card">
+          <h5>🥇 Medallion</h5>
+          <ul>
+            <li>Bronze <b>= brut</b></li>
+            <li>Silver <b>= propre</b></li>
+            <li>Gold <b>= agrégé/KPI</b></li>
+            <li>Cube <b>= multidim.</b></li>
+            <li>Dimension <b>= axe</b></li>
+            <li>Mesure <b>= valeur</b></li>
+          </ul>
+        </div>
+        <div class="cheat-card">
+          <h5>✅ Qualité (Ch.5)</h5>
+          <ul>
+            <li>Dimensions <b>= C-E-C-U-F</b></li>
+            <li>Test nullité <b>= NOT NULL</b></li>
+            <li>Test unicité <b>= UNIQUE</b></li>
+            <li>Test plage <b>= 0≤x≤n</b></li>
+            <li>Expectation <b>= règle permanente</b></li>
+            <li>Quality <b>= checklist/préventif</b></li>
+            <li>Observability <b>= alarme/détectif</b></li>
+          </ul>
+        </div>
+        <div class="cheat-card">
+          <h5>⚙️ Outils & TP</h5>
+          <ul>
+            <li>MinIO <b>= S3/lake</b></li>
+            <li>Airflow <b>= orchestration</b></li>
+            <li>DAG <b>= sans cycle</b></li>
+            <li><code class="inline" style="font-size:.8em">&gt;&gt;</code> <b>= dépendance</b></li>
+            <li>Snowflake <b>= DWH cloud</b></li>
+            <li>GE <b>= tests qualité</b></li>
+            <li>3σ <b>= seuil anomalie</b></li>
+          </ul>
+        </div>
+        <div class="cheat-card">
+          <h5>🔌 Setup &amp; Ports</h5>
+          <ul>
+            <li>Docker <b>= conteneurs</b></li>
+            <li>Airbyte <b>= :8000 (abctl)</b></li>
+            <li>Airflow <b>= :8080</b></li>
+            <li>Spark UI <b>= :8080 · job :7077</b></li>
+            <li>MinIO <b>= :9000</b></li>
+            <li>PostgreSQL <b>= :5432</b></li>
+            <li>Conflit <b>= Airflow vs Spark</b></li>
+            <li>Spark <b>= S3A → MinIO</b></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout c-exam" style="margin-top:24px"><div class="ttl">⚠️ Les 5 phrases qui rapportent des points</div>
+        <ul>
+          <li>« L'ingestion est la première étape de tout pipeline de données. »</li>
+          <li>« ETL transforme avant le chargement ; ELT charge puis transforme. »</li>
+          <li>« Bronze = brut, Silver = propre, Gold = agrégé. »</li>
+          <li>« DWH = centralisation + analyse ; ETL = qualité ; OLAP = analyse rapide ; Data Marts = spécialisation. »</li>
+          <li>« Data Quality (règles, préventif) et Observability (monitoring, détectif) sont complémentaires. »</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+</div>
+<div class="sidebar-backdrop" id="backdrop"></div>
+
+<button class="fab" id="toTop" aria-label="haut de page">↑</button>
+
+<footer>
+  <div class="logo-f">Data Architecture · Révision Premium</div>
+  <p>EMSI Rabat · 4IASD · Architecture de données — Bonne chance pour l'examen 🎯</p>
+</footer>
+
+<script>
+// THEME TOGGLE
+const root=document.documentElement, ti=document.getElementById('themeIcon');
+function setTheme(t){root.setAttribute('data-theme',t);ti.textContent=t==='dark'?'☀':'☾';try{localStorage.setItem('da-theme',t)}catch(e){}}
+try{const s=localStorage.getItem('da-theme');if(s)setTheme(s)}catch(e){}
+document.getElementById('themeToggle').onclick=()=>setTheme(root.getAttribute('data-theme')==='dark'?'light':'dark');
+
+// PROGRESS BAR + FAB
+const pb=document.getElementById('progress'),fab=document.getElementById('toTop');
+window.addEventListener('scroll',()=>{
+  const h=document.documentElement.scrollHeight-window.innerHeight;
+  const p=(window.scrollY/h)*100;pb.style.width=p+'%';
+  fab.classList.toggle('show',window.scrollY>600);
+});
+fab.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
+
+// MOBILE SIDEBAR
+const sb=document.getElementById('sidebar'),bd=document.getElementById('backdrop');
+document.getElementById('menuToggle').onclick=()=>{sb.classList.toggle('open');bd.classList.toggle('show')};
+bd.onclick=()=>{sb.classList.remove('open');bd.classList.remove('show')};
+sb.querySelectorAll('a').forEach(a=>a.onclick=()=>{sb.classList.remove('open');bd.classList.remove('show')});
+
+// SCROLLSPY
+const links=[...document.querySelectorAll('.toc-group a')];
+const map={};links.forEach(l=>{const id=l.getAttribute('href').slice(1);if(document.getElementById(id))map[id]=l;});
+const so=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.remove('active'));if(map[e.target.id])map[e.target.id].classList.add('active');}});},{rootMargin:'-45% 0px -50% 0px'});
+Object.keys(map).forEach(id=>so.observe(document.getElementById(id)));
+
+// QUIZ
+document.querySelectorAll('.quiz').forEach(q=>{
+  const correct=+q.dataset.correct,opts=[...q.querySelectorAll('.opt')],ex=q.querySelector('.explain');
+  opts.forEach((o,i)=>o.onclick=()=>{
+    if(q.dataset.done)return;q.dataset.done='1';
+    opts[correct].classList.add('correct');
+    if(i!==correct)o.classList.add('wrong');
+    ex.classList.add('show');
+  });
+});
+
+// REVEAL ON SCROLL — progressive enhancement (le contenu est visible par défaut)
+(function(){
+  var els = document.querySelectorAll('section.block, .card, .quiz');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Si pas d'IntersectionObserver ou animation réduite : on ne masque rien.
+  if (!('IntersectionObserver' in window) || reduce) return;
+
+  document.body.classList.add('anim');               // active le masquage initial
+  els.forEach(function(el){ el.classList.add('reveal'); });
+
+  function showIfVisible(el){
+    var r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight && r.bottom > 0) el.classList.add('in');
+  }
+  // Révèle immédiatement tout ce qui est déjà à l'écran (au-dessus de la ligne de flottaison)
+  els.forEach(showIfVisible);
+
+  var ro = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); ro.unobserve(e.target); } });
+  }, {threshold:0.05, rootMargin:'0px 0px -5% 0px'});
+  els.forEach(function(el){ if(!el.classList.contains('in')) ro.observe(el); });
+
+  // Fail-safe : quoi qu'il arrive, tout devient visible après 1,2 s
+  setTimeout(function(){ els.forEach(function(el){ el.classList.add('in'); }); }, 1200);
+  // Et au cas où le chargement complet arrive après
+  window.addEventListener('load', function(){ els.forEach(showIfVisible); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+﻿@model List<GestionMagasin1.Models.Fournisseur>
+
+<div class="fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="mb-1">👥 Fournisseurs</h2>
+            <div class="text-muted">Gestion des partenaires</div>
+        </div>
+        <a class="btn btn-primary btn-icon" href="/Fournisseurs/Create">➕ Ajouter</a>
+    </div>
+
+    <div class="card p-3">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Téléphone</th>
+                    <th>Email</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var f in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@f.Nom</td>
+                        <td>@f.Telephone</td>
+                        <td>@f.Email</td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-warning btn-icon" href="/Fournisseurs/Edit/@f.IdFournisseur">✏️ Modifier</a>
+                            <a class="btn btn-sm btn-danger btn-icon" href="/Fournisseurs/Delete/@f.IdFournisseur">🗑️ Supprimer</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

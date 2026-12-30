@@ -1,0 +1,48 @@
+﻿@using GestionMagasin1.Models
+@{
+    ViewBag.Title = "Nouvelle Vente";
+    var produits = ViewBag.Produits as List<Produit>;
+}
+
+<div class="card p-4" style="max-width:600px;margin:auto;">
+    <h3 class="mb-3">🛒 Nouvelle Vente</h3>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">@ViewBag.Error</div>
+    }
+
+    @using (Html.BeginForm())
+    {
+        @Html.AntiForgeryToken()
+
+        <div class="mb-3">
+            <label class="form-label">Produit</label>
+
+            @if (produits == null || produits.Count == 0)
+            {
+                <div class="alert alert-warning">
+                    Aucun produit disponible.
+                </div>
+            }
+            else
+            {
+                <select class="form-control" name="produitId" required>
+                    @foreach (var p in produits)
+                    {
+                        <option value="@p.IdProduit">
+                            @p.Nom - @p.Prix DH (Stock: @p.QuantiteStock)
+                        </option>
+                    }
+                </select>
+            }
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Quantité</label>
+            <input type="number" class="form-control" name="quantite" min="1" required />
+        </div>
+
+        <button class="btn btn-primary w-100">Valider Vente</button>
+    }
+</div>
